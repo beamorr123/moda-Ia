@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visão Moda AI — Proposta</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:      #F2EDE2;
+    --parchment:  #E6DAC8;
+    --charcoal:   #171614;
+    --ink:        #27241D;
+    --stone:      #7E7568;
+    --stone-lt:   #A9A196;
+    --gold:       #9C7F52;
+    --gold-warm:  #B5956A;
+    --gold-pale:  #D8C9AE;
+    --panel:      #0F0E0D;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans:  'Jost', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: var(--sans);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ───────────────────────────── */
+  #cur {
+    position: fixed; width: 7px; height: 7px;
+    background: var(--gold-warm); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .3s, height .3s;
+    mix-blend-mode: difference;
+  }
+  #cur-ring {
+    position: fixed; width: 33px; height: 33px;
+    border: 1px solid rgba(181,149,106,.42); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width .45s cubic-bezier(.25,.46,.45,.94),
+                height .45s cubic-bezier(.25,.46,.45,.94),
+                border-color .3s;
+  }
+  .cx #cur { width: 11px; height: 11px; }
+  .cx #cur-ring { width: 50px; height: 50px; border-color: var(--gold-warm); }
+
+  /* ── GRAIN ────────────────────────────── */
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:1000; opacity:.38;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  }
+
+  /* ── PROGRESS ─────────────────────────── */
+  #bar {
+    position:fixed; top:0; left:0; height:1px; width:0%;
+    background:linear-gradient(90deg,var(--gold),var(--gold-warm),transparent);
+    z-index:500; transition:width .08s linear;
+  }
+
+  /* ── NAV DOTS ─────────────────────────── */
+  #nav {
+    position:fixed; right:2rem; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:12px; z-index:400;
+  }
+  .dot {
+    width:3px; height:3px; background:var(--stone); border-radius:50%;
+    cursor:pointer; transition:all .4s cubic-bezier(.34,1.56,.64,1); position:relative;
+  }
+  .dot::after {
+    content:attr(data-label); position:absolute; right:12px; top:50%;
+    transform:translateY(-50%) translateX(5px);
+    font-family:var(--sans); font-size:8px; font-weight:400;
+    color:var(--stone); letter-spacing:.14em; white-space:nowrap;
+    opacity:0; text-transform:uppercase; transition:all .3s ease;
+  }
+  .dot:hover::after,.dot.on::after { opacity:1; transform:translateY(-50%) translateX(0); }
+  .dot.on { background:var(--gold); width:3px; height:20px; border-radius:2px; }
+  .dot:hover { background:var(--gold-warm); }
+
+  /* ── SECTIONS ─────────────────────────── */
+  section {
+    min-height:100vh; display:flex; align-items:center;
+    position:relative; overflow:hidden; padding:7rem 9vw;
+  }
+
+  /* ── REVEALS ─────────────────────────── */
+  .rv {
+    opacity:0; transform:translateY(24px);
+    transition:opacity .95s cubic-bezier(.16,1,.3,1),
+               transform .95s cubic-bezier(.16,1,.3,1);
+  }
+  .rv.on { opacity:1; transform:translateY(0); }
+  .d1{transition-delay:.08s} .d2{transition-delay:.2s} .d3{transition-delay:.34s}
+  .d4{transition-delay:.5s}  .d5{transition-delay:.66s} .d6{transition-delay:.82s}
+
+  /* ── ATOMS ────────────────────────────── */
+  .tag {
+    font-family:var(--sans); font-size:.58rem; font-weight:400;
+    letter-spacing:.28em; text-transform:uppercase; color:var(--gold); margin-bottom:.5rem;
+  }
+  .rule { display:block; width:24px; height:1px; background:var(--gold); margin-bottom:1.5rem; }
+  .serif { font-family:var(--serif); font-weight:300; line-height:1.1; }
+
+  /* ══════════════════════════════════════
+     S1 — CAPA
+  ══════════════════════════════════════ */
+  #s1 { background:var(--charcoal); padding:0; }
+  .s1-wrap { display:grid; grid-template-columns:1fr 195px; width:100%; height:100vh; }
+  .s1-main {
+    display:flex; flex-direction:column; justify-content:center;
+    padding:7rem 9vw; position:relative;
+  }
+  .s1-tag {
+    font-family:var(--sans); font-size:.57rem; letter-spacing:.3em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:3rem;
+    opacity:0; animation:up 1s cubic-bezier(.16,1,.3,1) .25s forwards;
+  }
+  .s1-title {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(3rem,6.2vw,5.8rem); line-height:1.06; color:var(--cream);
+    margin-bottom:2.6rem;
+    opacity:0; animation:up 1.1s cubic-bezier(.16,1,.3,1) .42s forwards;
+  }
+  .s1-title em { font-style:italic; color:var(--gold-warm); }
+  .s1-sub {
+    font-size:.85rem; font-weight:300; color:var(--stone); line-height:1.95; max-width:450px;
+    opacity:0; animation:up 1s cubic-bezier(.16,1,.3,1) .66s forwards;
+  }
+  .s1-line {
+    position:absolute; bottom:5.8rem; left:9vw; width:54%; height:1px;
+    background:linear-gradient(90deg,var(--gold),transparent);
+    transform:scaleX(0); transform-origin:left;
+    animation:grow 1.4s ease 1.1s forwards;
+  }
+  .s1-scroll {
+    position:absolute; bottom:2.8rem; left:9vw;
+    display:flex; align-items:center; gap:.8rem;
+    opacity:0; animation:fi 1s ease 1.6s forwards;
+  }
+  .s1-scroll span {
+    font-size:.55rem; letter-spacing:.22em; color:var(--stone); text-transform:uppercase;
+  }
+  .s1-scroll-ln {
+    width:38px; height:1px;
+    background:linear-gradient(90deg,var(--gold),transparent);
+    animation:pulse 2.5s ease-in-out infinite;
+  }
+  .s1-panel {
+    background:#0c0c0b; border-left:1px solid var(--gold);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2.5rem; padding:4rem 1rem;
+    opacity:0; animation:fi 1.3s ease .9s forwards;
+  }
+  .s1-panel-lbl {
+    font-family:var(--sans); font-size:.54rem; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--stone); writing-mode:vertical-rl; transform:rotate(180deg); line-height:2.3;
+  }
+  .s1-panel-yr { font-family:var(--serif); font-size:.8rem; color:var(--gold); font-weight:300; }
+
+  @keyframes up  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fi  { from{opacity:0} to{opacity:1} }
+  @keyframes grow{ to{transform:scaleX(1)} }
+  @keyframes pulse{ 0%,100%{opacity:.3} 50%{opacity:1} }
+
+  /* ══════════════════════════════════════
+     S2 — O CENÁRIO
+  ══════════════════════════════════════ */
+  #s2 { background:var(--cream); color:var(--ink); }
+  .s2-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 5vw; width:100%; }
+  .s2-head { grid-column:1/-1; margin-bottom:4rem; }
+  .s2-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(1.9rem,3.8vw,3.4rem); line-height:1.1; color:var(--ink);
+  }
+  .pain {
+    border-top:1px solid var(--parchment); padding-top:1.3rem; margin-bottom:2.4rem;
+    position:relative; cursor:default;
+  }
+  .pain::before {
+    content:''; position:absolute; top:-1px; left:0;
+    width:0; height:1px; background:var(--gold);
+    transition:width .65s cubic-bezier(.16,1,.3,1);
+  }
+  .pain:hover::before { width:100%; }
+  .pain-n { font-family:var(--sans); font-size:.58rem; letter-spacing:.2em; color:var(--gold); margin-bottom:.5rem; font-weight:400; }
+  .pain-h {
+    font-family:var(--serif); font-size:1.16rem; font-weight:400;
+    color:var(--ink); line-height:1.3; margin-bottom:.6rem; transition:color .3s;
+  }
+  .pain:hover .pain-h { color:var(--gold); }
+  .pain-b { font-size:.79rem; font-weight:300; color:var(--stone); line-height:1.82; }
+
+  /* ══════════════════════════════════════
+     S3 — A INTELIGÊNCIA
+  ══════════════════════════════════════ */
+  #s3 { background:var(--charcoal); padding:0; display:grid; grid-template-columns:1fr 250px; align-items:stretch; }
+  .s3-main { padding:7rem 9vw; display:flex; flex-direction:column; justify-content:center; }
+  .s3-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(1.9rem,3.5vw,3.1rem); line-height:1.13; color:var(--cream);
+    margin:1.5rem 0 1.8rem;
+  }
+  .s3-body { font-size:.83rem; color:var(--stone); line-height:1.92; max-width:490px; margin-bottom:2.8rem; }
+
+  .ai-pillars { display:flex; flex-direction:column; }
+  .ai-p {
+    border-top:1px solid #232118; padding:1.05rem 0;
+    display:flex; align-items:flex-start; gap:1.1rem; cursor:default;
+    transition:border-color .4s;
+  }
+  .ai-p:last-child { border-bottom:1px solid #232118; }
+  .ai-p:hover { border-top-color:var(--gold); }
+  .ai-dot {
+    width:5px; height:5px; border-radius:50%; background:var(--stone);
+    flex-shrink:0; margin-top:.42rem;
+    transition:background .3s, transform .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .ai-p:hover .ai-dot { background:var(--gold-warm); transform:scale(1.9); }
+  .ai-txt { font-size:.81rem; color:var(--stone); line-height:1.72; transition:color .3s; }
+  .ai-p:hover .ai-txt { color:var(--cream); }
+  .ai-txt strong { display:block; font-family:var(--serif); font-size:.95rem; font-weight:400; color:var(--cream); margin-bottom:.18rem; }
+
+  .s3-panel {
+    background:var(--panel); border-left:1px solid var(--gold);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:3rem 2rem; text-align:center; position:relative; overflow:hidden;
+  }
+  .s3-panel::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:45%;
+    background:linear-gradient(to top,rgba(156,127,82,.05),transparent); pointer-events:none;
+  }
+  .s3-big { font-family:var(--serif); font-size:5rem; font-weight:300; color:var(--gold); line-height:1; margin-bottom:.3rem; }
+  .s3-unit { font-size:.58rem; letter-spacing:.22em; color:var(--stone); text-transform:uppercase; margin-bottom:1.8rem; }
+  .s3-sep { width:34px; height:1px; background:#282420; margin:0 auto 1.8rem; }
+  .s3-sub { font-size:.69rem; color:var(--stone); line-height:1.8; letter-spacing:.04em; }
+
+  /* ══════════════════════════════════════
+     S4 — USO LIVRE
+  ══════════════════════════════════════ */
+  #s4 { background:var(--parchment); color:var(--ink); }
+  .s4-wrap { width:100%; }
+  .s4-lead { display:grid; grid-template-columns:1fr 1fr; gap:5vw; margin-bottom:4rem; }
+  .s4-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(1.9rem,3.6vw,3.2rem); line-height:1.1; color:var(--ink); margin:1.2rem 0 0;
+  }
+  .s4-body { font-size:.83rem; color:var(--stone); line-height:1.92; align-self:end; padding-bottom:.2rem; }
+
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .card {
+    background:rgba(230,218,200,.45); padding:2rem 1.8rem;
+    position:relative; overflow:hidden; cursor:default; transition:background .45s;
+  }
+  .card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:1px;
+    background:var(--gold-pale); transition:background .4s;
+  }
+  .card:hover { background:rgba(230,218,200,.9); }
+  .card:hover::before { background:var(--gold); }
+  .card::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,transparent 55%,rgba(156,127,82,.05) 100%);
+    opacity:0; transition:opacity .5s; pointer-events:none;
+  }
+  .card:hover::after { opacity:1; }
+  .card-n { font-family:var(--sans); font-size:.57rem; letter-spacing:.2em; color:var(--gold); margin-bottom:.85rem; font-weight:400; }
+  .card-title { font-family:var(--serif); font-size:1.15rem; font-weight:400; color:var(--ink); margin-bottom:1.1rem; line-height:1.3; }
+  .card-price {
+    font-family:var(--serif); font-size:1.55rem; font-weight:300; color:var(--gold);
+    margin-bottom:.22rem; transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .card:hover .card-price { transform:translateX(5px); }
+  .card-unit { font-size:.62rem; letter-spacing:.14em; color:var(--stone); text-transform:uppercase; margin-bottom:1.3rem; font-weight:400; }
+  .card-rule { border:none; border-top:1px solid var(--gold-pale); margin-bottom:1.1rem; transition:border-color .35s; }
+  .card:hover .card-rule { border-color:var(--gold-warm); }
+  .card-desc { font-size:.77rem; color:var(--stone); line-height:1.78; font-weight:300; }
+
+  /* ══════════════════════════════════════
+     S5 — VANTAGEM DOS DADOS
+  ══════════════════════════════════════ */
+  #s5 { background:var(--charcoal); }
+  .s5-wrap { display:grid; grid-template-columns:1fr 1fr; gap:6vw; width:100%; align-items:start; }
+  .s5-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(1.8rem,3.2vw,2.9rem); line-height:1.14; color:var(--cream);
+    margin:1.4rem 0 1.6rem;
+  }
+  .s5-body { font-size:.82rem; color:var(--stone); line-height:1.92; max-width:430px; }
+  .insights { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+  .ins {
+    background:var(--panel); padding:1.85rem 1.6rem;
+    border-top:1px solid #1d1c19; cursor:default;
+    transition:background .4s,border-color .4s; position:relative; overflow:hidden;
+  }
+  .ins::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:0;
+    background:linear-gradient(to top,rgba(156,127,82,.07),transparent);
+    transition:height .5s; pointer-events:none;
+  }
+  .ins:hover { background:#131210; border-top-color:var(--gold); }
+  .ins:hover::after { height:100%; }
+  .ins-h {
+    font-family:var(--serif); font-size:.98rem; font-weight:400;
+    color:var(--cream); margin-bottom:.82rem; line-height:1.35; transition:color .3s;
+  }
+  .ins:hover .ins-h { color:var(--gold-warm); }
+  .ins-b { font-size:.74rem; color:var(--stone); line-height:1.72; font-weight:300; }
+
+  /* ══════════════════════════════════════
+     S6 — FLUXO
+  ══════════════════════════════════════ */
+  #s6 { background:var(--cream); color:var(--ink); flex-direction:column; align-items:flex-start; }
+  .s6-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(1.9rem,3.6vw,3.2rem); line-height:1.1; color:var(--ink); margin:1.2rem 0 0;
+  }
+  .steps { display:flex; align-items:flex-start; gap:0; width:100%; margin-top:3.8rem; position:relative; }
+  .steps::before {
+    content:''; position:absolute; top:26px; left:26px; right:26px; height:1px; background:var(--gold-pale);
+  }
+  .step { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 .8rem; cursor:default; }
+  .step-n {
+    width:52px; height:52px; border:1px solid var(--parchment);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif); font-size:1.1rem; font-weight:300;
+    color:var(--stone); background:var(--cream); position:relative; z-index:1; margin-bottom:1.5rem;
+    transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .step:hover .step-n { background:var(--ink); border-color:var(--ink); color:var(--cream); transform:scale(1.1); }
+  .step:last-child .step-n { background:var(--gold); border-color:var(--gold); color:var(--cream); }
+  .step:last-child:hover .step-n { background:var(--ink); border-color:var(--ink); }
+  .step-t {
+    font-family:var(--serif); font-size:.93rem; font-weight:400;
+    color:var(--ink); margin-bottom:.45rem; line-height:1.3; transition:color .3s;
+  }
+  .step:hover .step-t { color:var(--gold); }
+  .step-d { font-size:.7rem; color:var(--stone); line-height:1.65; font-weight:300; }
+
+  /* ══════════════════════════════════════
+     S7 — INVESTIMENTO
+  ══════════════════════════════════════ */
+  #s7 { background:var(--parchment); color:var(--ink); }
+  .s7-wrap { display:grid; grid-template-columns:1fr 1fr; gap:6vw; width:100%; align-items:start; }
+  .s7-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(1.8rem,3.4vw,3rem); line-height:1.1; color:var(--ink); margin:1.2rem 0 0;
+  }
+  .ptable { margin-top:2.6rem; }
+  .ptable-lbl { font-size:.6rem; letter-spacing:.2em; color:var(--stone); text-transform:uppercase; font-weight:400; margin-bottom:.6rem; }
+  .prow {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:.95rem 0; border-top:1px solid var(--gold-pale);
+    cursor:default; transition:padding-left .35s;
+  }
+  .prow:hover { padding-left:9px; }
+  .prow:hover .prow-l { color:var(--gold); }
+  .prow-l { font-size:.78rem; color:var(--stone); font-weight:300; transition:color .3s; }
+  .prow-v { font-family:var(--serif); font-size:.92rem; color:var(--ink); }
+  .ptotal {
+    border-top:1px solid var(--gold); padding:1.2rem 0 0; margin-top:.12rem;
+    display:flex; justify-content:space-between; align-items:baseline; cursor:default;
+  }
+  .ptotal-l { font-family:var(--serif); font-size:1.05rem; color:var(--ink); }
+  .ptotal-v { font-family:var(--serif); font-size:1.6rem; font-weight:300; color:var(--gold); transition:letter-spacing .4s; }
+  .ptotal:hover .ptotal-v { letter-spacing:.03em; }
+
+  .s7-roi { background:var(--ink); padding:2.5rem; border-top:1px solid var(--gold); margin-top:4rem; }
+  .roi-lbl { font-size:.58rem; letter-spacing:.22em; color:var(--gold); text-transform:uppercase; margin-bottom:1.6rem; font-weight:400; }
+  .rrow {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:.85rem 0; border-top:1px solid #27231D;
+    cursor:default; transition:padding-left .3s;
+  }
+  .rrow:hover { padding-left:8px; }
+  .rrow-l { font-size:.76rem; color:var(--stone); font-weight:300; transition:color .3s; }
+  .rrow:hover .rrow-l { color:var(--cream); }
+  .rrow-v { font-family:var(--serif); font-size:.87rem; color:var(--cream); }
+  .rback { border-top:1px solid var(--gold); padding-top:1.2rem; margin-top:.12rem; display:flex; justify-content:space-between; align-items:center; }
+  .rback-l { font-size:.76rem; color:var(--stone); font-weight:300; }
+  .rback-v { font-family:var(--serif); font-size:1.4rem; font-weight:300; color:var(--gold); }
+
+  /* ══════════════════════════════════════
+     S8 — ENCERRAMENTO
+  ══════════════════════════════════════ */
+  #s8 { background:var(--charcoal); padding:0; display:grid; grid-template-columns:1fr 195px; align-items:stretch; }
+  .s8-main { display:flex; flex-direction:column; justify-content:center; padding:7rem 9vw; position:relative; }
+  .s8-ht {
+    font-family:var(--serif); font-weight:300;
+    font-size:clamp(2rem,4.2vw,4rem); line-height:1.1; color:var(--cream);
+    margin:1.4rem 0 2.4rem;
+  }
+  .s8-sub { font-family:var(--serif); font-size:.98rem; font-style:italic; color:var(--stone); margin-bottom:3rem; }
+  .s8-btn {
+    display:inline-flex; align-items:center; gap:.85rem;
+    font-family:var(--sans); font-size:.6rem; font-weight:400;
+    letter-spacing:.22em; text-transform:uppercase; color:var(--gold);
+    border:1px solid rgba(156,127,82,.3); padding:1.1rem 2rem;
+    position:relative; overflow:hidden; cursor:pointer; background:transparent;
+    transition:color .45s,border-color .45s;
+  }
+  .s8-btn::before {
+    content:''; position:absolute; inset:0;
+    background:var(--gold); transform:scaleX(0); transform-origin:left;
+    transition:transform .5s cubic-bezier(.16,1,.3,1);
+  }
+  .s8-btn:hover::before { transform:scaleX(1); }
+  .s8-btn:hover { color:var(--charcoal); border-color:var(--gold); }
+  .s8-btn span,.s8-btn svg { position:relative; z-index:1; }
+  .s8-btn svg { transition:transform .3s; }
+  .s8-btn:hover svg { transform:translateX(5px); }
+  .s8-panel {
+    background:#0c0c0b; border-left:1px solid var(--gold);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2rem; padding:4rem 1rem;
+  }
+  .s8-panel-txt {
+    font-family:var(--sans); font-size:.54rem; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--stone); writing-mode:vertical-rl; transform:rotate(180deg); line-height:2.4;
+  }
+
+  /* ── RESPONSIVE ──────────────────────── */
+  @media(max-width:768px){
+    section{padding:4rem 6vw}
+    .s1-wrap,#s3,#s8{grid-template-columns:1fr}
+    .s1-panel,.s3-panel,.s8-panel{display:none}
+    .s2-grid,.s4-lead,.cards,.s5-wrap,.insights,.s7-wrap{grid-template-columns:1fr}
+    .steps{flex-direction:column}
+    .steps::before{display:none}
+    #nav{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div id="bar"></div>
+
+<nav id="nav">
+  <div class="dot on"  data-section="0" data-label="Início"></div>
+  <div class="dot"     data-section="1" data-label="Cenário"></div>
+  <div class="dot"     data-section="2" data-label="Inteligência"></div>
+  <div class="dot"     data-section="3" data-label="Uso Livre"></div>
+  <div class="dot"     data-section="4" data-label="Vantagem"></div>
+  <div class="dot"     data-section="5" data-label="Fluxo"></div>
+  <div class="dot"     data-section="6" data-label="Investimento"></div>
+  <div class="dot"     data-section="7" data-label="Conversa"></div>
+</nav>
+
+
+<!-- ══ S1 — CAPA ════════════════════════ -->
+<section id="s1">
+  <div class="s1-wrap">
+    <div class="s1-main">
+      <p class="s1-tag">Uma parceria para escalar sua visão</p>
+      <h1 class="s1-title">
+        Sua curadoria.<br>
+        <em>Sua assinatura.</em><br>
+        Seus clientes.
+      </h1>
+      <p class="s1-sub">
+        Uma plataforma de criação de imagens construída inteiramente<br>
+        a partir do seu olhar — e que seus clientes conhecem<br>
+        apenas como seu serviço.
+      </p>
+      <div class="s1-line"></div>
+      <div class="s1-scroll">
+        <span>Descer</span>
+        <div class="s1-scroll-ln"></div>
+      </div>
+    </div>
+    <div class="s1-panel">
+      <p class="s1-panel-lbl">Proposta Comercial · Confidencial</p>
+      <p class="s1-panel-yr">2025</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S2 — O CENÁRIO ═══════════════════ -->
+<section id="s2">
+  <div class="s2-grid">
+    <div class="s2-head">
+      <p class="tag rv">O cenário atual</p>
+      <span class="rule rv d1"></span>
+      <h2 class="s2-ht rv d2">
+        Você carrega anos de olhar refinado.<br>O gargalo está na produção.
+      </h2>
+    </div>
+
+    <div class="pain rv d2">
+      <p class="pain-n">01</p>
+      <h3 class="pain-h">Cada entrega depende de terceiros</h3>
+      <p class="pain-b">Fotógrafo, estúdio, diretor de arte — cada campanha reinicia um processo que consome o tempo e a margem que deveriam ser inteiramente seus.</p>
+    </div>
+    <div class="pain rv d3">
+      <p class="pain-n">02</p>
+      <h3 class="pain-h">A escala da operação tem teto</h3>
+      <p class="pain-b">O crescimento do seu negócio está limitado pela logística de produção, não pela amplitude da sua visão. Mais clientes significa mais pressão operacional.</p>
+    </div>
+    <div class="pain rv d4">
+      <p class="pain-n">03</p>
+      <h3 class="pain-h">Nenhuma concorrente acumula inteligência</h3>
+      <p class="pain-b">Decisões de direção visual ainda dependem de intuição. Não existe memória que se construa a cada projeto, nem aprendizado que se torne ativo do negócio.</p>
+    </div>
+    <div class="pain rv d5">
+      <p class="pain-n">04</p>
+      <h3 class="pain-h">O projeto encerra, a receita também</h3>
+      <p class="pain-b">Entregas pontuais encerram o vínculo com o cliente. Não há razão estrutural para ele permanecer — nem uma plataforma que o mantenha dentro do seu ecossistema.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S3 — A INTELIGÊNCIA ══════════════ -->
+<section id="s3">
+  <div class="s3-main">
+    <p class="tag rv">Como a inteligência funciona</p>
+    <span class="rule rv d1"></span>
+    <h2 class="s3-ht rv d2">
+      Uma IA moldada<br>pelo seu repertório.<br>
+      Refinada continuamente<br>por quem entende de dados.
+    </h2>
+    <p class="s3-body rv d3">
+      Antes de chegar ao seu cliente, a plataforma é alimentada com a sua expertise — seus padrões estéticos, seu repertório de referências, sua leitura de marcas e posicionamento. A partir daí, cientistas de dados conduzem um processo contínuo de aprimoramento: cada uso gera dados que tornam a inteligência mais precisa, mais alinhada ao seu olhar e ao comportamento real de quem usa.
+    </p>
+    <div class="ai-pillars rv d4">
+      <div class="ai-p">
+        <div class="ai-dot"></div>
+        <div class="ai-txt">
+          <strong>Alimentação inicial pela sua expertise</strong>
+          Sua curadoria e seus critérios estéticos formam a fundação. A IA aprende o que distingue uma imagem comum de uma imagem que carrega o peso da sua assinatura.
+        </div>
+      </div>
+      <div class="ai-p">
+        <div class="ai-dot"></div>
+        <div class="ai-txt">
+          <strong>Aprimoramento contínuo com dados reais</strong>
+          Cada interação — cada escolha feita na plataforma — alimenta um ciclo de refinamento conduzido por cientistas de dados. A inteligência evolui com o uso.
+        </div>
+      </div>
+      <div class="ai-p">
+        <div class="ai-dot"></div>
+        <div class="ai-txt">
+          <strong>Um ativo que só cresce com o tempo</strong>
+          Com o uso, a plataforma se torna cada vez mais sua. O que começa como ferramenta torna-se uma vantagem competitiva que nenhuma concorrente consegue replicar.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s3-panel rv">
+    <div class="s3-big" id="stat">&#60;5</div>
+    <div class="s3-unit">minutos</div>
+    <div class="s3-sep"></div>
+    <div class="s3-sub">do briefing<br>à imagem final</div>
+  </div>
+</section>
+
+
+<!-- ══ S4 — USO LIVRE ═══════════════════ -->
+<section id="s4">
+  <div class="s4-wrap">
+    <div class="s4-lead">
+      <div>
+        <p class="tag rv">Como você usa</p>
+        <span class="rule rv d1"></span>
+        <h2 class="s4-ht rv d2">
+          Sem pacotes.<br>Sem limites de uso.<br>Sem restrições.
+        </h2>
+      </div>
+      <p class="s4-body rv d3">
+        A plataforma é sua para usar como e quando quiser — para um único projeto de alto valor, para volume contínuo, ou para qualquer combinação entre os dois. Você decide o ritmo e o modelo de negócio. A tecnologia se adapta à sua visão, não o contrário. Cada forma de uso é uma oportunidade de receita diferente — e todas são possíveis ao mesmo tempo.
+      </p>
+    </div>
+    <div class="cards">
+      <div class="card rv d2">
+        <p class="card-n">01</p>
+        <h3 class="card-title">Direção visual de coleção</h3>
+        <p class="card-price">R$ 2.000 – 6.000</p>
+        <p class="card-unit">por coleção</p>
+        <hr class="card-rule">
+        <p class="card-desc">Imagens conceituais para apresentar uma coleção ao mercado, a compradores ou a investidores. Entregue em horas, com a identidade e o peso da sua marca.</p>
+      </div>
+      <div class="card rv d3">
+        <p class="card-n">02</p>
+        <h3 class="card-title">Consultoria com entrega visual</h3>
+        <p class="card-price">R$ 4.000 – 10.000</p>
+        <p class="card-unit">por projeto</p>
+        <hr class="card-rule">
+        <p class="card-desc">Inclua a criação de imagens como parte da entrega estratégica. Eleva o valor percebido do projeto sem acrescentar semanas de produção ou dependência externa.</p>
+      </div>
+      <div class="card rv d4">
+        <p class="card-n">03</p>
+        <h3 class="card-title">Conteúdo visual contínuo</h3>
+        <p class="card-price">R$ 2.000 – 5.000</p>
+        <p class="card-unit">por cliente · mês</p>
+        <hr class="card-rule">
+        <p class="card-desc">Ofereça um fluxo permanente de imagens editoriais para campanhas e redes sociais. O cliente permanece no seu ecossistema — e na sua fatura — todo mês.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S5 — VANTAGEM DOS DADOS ══════════ -->
+<section id="s5">
+  <div class="s5-wrap">
+    <div>
+      <p class="tag rv">O que nenhuma concorrente constrói</p>
+      <span class="rule rv d1"></span>
+      <h2 class="s5-ht rv d2">
+        Com o tempo, você passa a saber o que seu cliente deseja antes de ele saber.
+      </h2>
+      <p class="s5-body rv d3">
+        Cada interação na plataforma gera dados que retroalimentam a inteligência e enriquecem o seu conhecimento de mercado. O resultado é um ativo exclusivo — que cresce com o uso e pertence inteiramente ao seu negócio.
+      </p>
+    </div>
+    <div class="insights">
+      <div class="ins rv d2">
+        <h3 class="ins-h">Repertório estético por cliente</h3>
+        <p class="ins-b">Quais referências visuais cada marca escolhe com mais frequência — uma base objetiva para recomendar direções com autoridade e antecedência.</p>
+      </div>
+      <div class="ins rv d3">
+        <h3 class="ins-h">Padrões de demanda ao longo do ano</h3>
+        <p class="ins-b">Quando cada tipo de cliente precisa de mais conteúdo — organize sua agenda, antecipe propostas e evite os períodos de baixa receita.</p>
+      </div>
+      <div class="ins rv d4">
+        <h3 class="ins-h">O que funciona por nicho e posicionamento</h3>
+        <p class="ins-b">Quais combinações de estética e território de marca geraram mais resultado — um dado que você transforma em consultoria estratégica de alto valor.</p>
+      </div>
+      <div class="ins rv d5">
+        <h3 class="ins-h">Identidade visual em evolução</h3>
+        <p class="ins-b">A IA aprende o DNA visual de cada marca com o tempo. Quanto mais uso, mais precisa e coerente a entrega — sem briefing repetido, sem retrabalho.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S6 — FLUXO ════════════════════════ -->
+<section id="s6">
+  <div style="width:100%">
+    <p class="tag rv">O fluxo na prática</p>
+    <span class="rule rv d1"></span>
+    <h2 class="s6-ht rv d2">
+      Do briefing à entrega.<br>Sem revelar o processo.
+    </h2>
+    <div class="steps">
+      <div class="step rv d2">
+        <div class="step-n">1</div>
+        <p class="step-t">O cliente traz o desafio</p>
+        <p class="step-d">Objetivo, território de marca, público e referências de posicionamento</p>
+      </div>
+      <div class="step rv d3">
+        <div class="step-n">2</div>
+        <p class="step-t">Você orienta a plataforma</p>
+        <p class="step-d">Sua curadoria define estética, ambiente e o território visual da entrega</p>
+      </div>
+      <div class="step rv d4">
+        <div class="step-n">3</div>
+        <p class="step-t">A inteligência cria</p>
+        <p class="step-d">Imagens em alta resolução, alinhadas ao repertório que moldou a IA</p>
+      </div>
+      <div class="step rv d5">
+        <div class="step-n">4</div>
+        <p class="step-t">Você refina e assina</p>
+        <p class="step-d">A entrega sai com a sua marca — o processo permanece invisível</p>
+      </div>
+      <div class="step rv" style="transition-delay:.82s">
+        <div class="step-n">5</div>
+        <p class="step-t">A inteligência aprende</p>
+        <p class="step-d">Cada projeto alimenta o ciclo de refinamento e amplia sua vantagem</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S7 — INVESTIMENTO ════════════════ -->
+<section id="s7">
+  <div class="s7-wrap">
+    <div>
+      <p class="tag rv">Investimento</p>
+      <span class="rule rv d1"></span>
+      <h2 class="s7-ht rv d2">
+        O custo de construir.<br>O retorno de operar.
+      </h2>
+      <div class="ptable rv d3">
+        <p class="ptable-lbl">Desenvolvimento — investimento único</p>
+        <div class="prow"><span class="prow-l">Interface & experiência white-label</span><span class="prow-v">R$ 8.000</span></div>
+        <div class="prow"><span class="prow-l">Motor de inteligência & integrações</span><span class="prow-v">R$ 10.000</span></div>
+        <div class="prow"><span class="prow-l">Banco de dados & camada analítica</span><span class="prow-v">R$ 6.000</span></div>
+        <div class="prow"><span class="prow-l">Configuração, onboarding & alimentação inicial</span><span class="prow-v">R$ 6.000</span></div>
+        <div class="ptotal">
+          <span class="ptotal-l">Total</span>
+          <span class="ptotal-v">R$ 30.000</span>
+        </div>
+      </div>
+    </div>
+    <div class="s7-roi rv d3">
+      <p class="roi-lbl">Estimativa de retorno</p>
+      <div class="rrow"><span class="rrow-l">3 direções visuais de coleção / mês</span><span class="rrow-v">R$ 12.000 / mês</span></div>
+      <div class="rrow"><span class="rrow-l">2 clientes de conteúdo contínuo</span><span class="rrow-v">R$ 6.000 / mês</span></div>
+      <div class="rrow"><span class="rrow-l">1 consultoria com entrega visual</span><span class="rrow-v">R$ 6.000 / projeto</span></div>
+      <div class="rback">
+        <span class="rback-l">Payback estimado</span>
+        <span class="rback-v">1 – 2 meses</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S8 — ENCERRAMENTO ════════════════ -->
+<section id="s8">
+  <div class="s8-main">
+    <p class="tag rv">Próximo passo</p>
+    <span class="rule rv d1"></span>
+    <h2 class="s8-ht rv d2">
+      Sua concorrente entrega imagens.<br>
+      Você pode entregar inteligência<br>
+      com a sua assinatura.
+    </h2>
+    <p class="s8-sub rv d3">Vamos marcar uma conversa.</p>
+    <div class="rv d4">
+      <button class="s8-btn">
+        <span>Entrar em contato</span>
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+          <path d="M8.5 1L13 5L8.5 9M1 5H13" stroke="currentColor" stroke-width="1" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="s8-panel rv">
+    <p class="s8-panel-txt">A inteligência é sua · 2025</p>
+  </div>
+</section>
+
+
+<script>
+// ── CURSOR ─────────────────────────────
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function lerp(){
+  rx+=(mx-rx)*.11; ry+=(my-ry)*.11;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(lerp);
+})();
+document.querySelectorAll('button,.pain,.card,.ins,.step,.prow,.rrow,.dot,.ai-p').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cx'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cx'));
+});
+
+// ── PROGRESS ──────────────────────────
+const bar = document.getElementById('bar');
+function onScroll(){
+  const t = document.body.scrollHeight - innerHeight;
+  bar.style.width = (scrollY/t*100)+'%';
+  updateNav(); reveal();
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+
+// ── NAV ───────────────────────────────
+const secs = [...document.querySelectorAll('section')];
+const dots = [...document.querySelectorAll('.dot')];
+dots.forEach((d,i) => d.addEventListener('click', () => secs[i].scrollIntoView({behavior:'smooth'})));
+function updateNav(){
+  let c=0;
+  secs.forEach((s,i)=>{ if(scrollY >= s.offsetTop - innerHeight/2) c=i; });
+  dots.forEach((d,i)=>d.classList.toggle('on', i===c));
+}
+
+// ── REVEAL ────────────────────────────
+function reveal(){
+  document.querySelectorAll('.rv').forEach(el=>{
+    if(el.getBoundingClientRect().top < innerHeight*.88) el.classList.add('on');
+  });
+}
+reveal(); window.addEventListener('load', reveal);
+
+// ── STAT COUNTER ──────────────────────
+const statEl = document.getElementById('stat');
+let counted=false;
+new IntersectionObserver(([e])=>{
+  if(e.isIntersecting && !counted){
+    counted=true;
+    let t0=null;
+    const run=ts=>{
+      if(!t0) t0=ts;
+      const p=Math.min((ts-t0)/1400,1);
+      const ease=1-Math.pow(1-p,3);
+      statEl.textContent='<'+Math.round(ease*5);
+      if(p<1) requestAnimationFrame(run);
+      else statEl.textContent='<5';
+    };
+    requestAnimationFrame(run);
+  }
+},{threshold:.5}).observe(statEl);
+
+// ── MAGNETIC BUTTON ───────────────────
+const btn = document.querySelector('.s8-btn');
+btn?.addEventListener('mousemove', e=>{
+  const r=btn.getBoundingClientRect();
+  btn.style.transform=`translate(${(e.clientX-(r.left+r.width/2))*.16}px,${(e.clientY-(r.top+r.height/2))*.22}px)`;
+});
+btn?.addEventListener('mouseleave',()=>btn.style.transform='');
+
+// ── PARALLAX COVER ────────────────────
+window.addEventListener('scroll',()=>{
+  if(scrollY<innerHeight){
+    const y=scrollY*.25;
+    document.querySelector('.s1-title')?.style.setProperty('transform',`translateY(${y}px)`);
+    document.querySelector('.s1-tag')?.style.setProperty('transform',`translateY(${y*.5}px)`);
+  }
+},{passive:true});
+
+// ── PRICE ROW STAGGER ─────────────────
+document.querySelectorAll('.prow').forEach((r,i)=>r.style.transitionDelay=i*.04+'s');
+</script>
+</body>
+</html>

@@ -6,582 +6,574 @@
 <title>Visão Moda AI — Proposta</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#FAFAF8;--off:#F2EDE4;--pale:#E8E0D4;--paler:#F7F3EE;
+  --ink:#252219;--ink-lt:#3A3630;
+  --stone:#8A8278;--stone-lt:#B5AFA8;
+  --gold:#9A7D52;--gold-lt:#C4A876;--gold-pale:#E2D5BE;--gold-deep:#7A6140;
+  --charcoal:#1C1A17;
+  --green-soft:#EEF3EE;--red-soft:#F5EFEE;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Jost',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--ink);font-family:var(--sans);font-weight:300;overflow-x:hidden;cursor:none}
 
-  :root {
-    --cream:      #F2EDE2;
-    --parchment:  #E6DAC8;
-    --charcoal:   #171614;
-    --ink:        #27241D;
-    --stone:      #7E7568;
-    --stone-lt:   #A9A196;
-    --gold:       #9C7F52;
-    --gold-warm:  #B5956A;
-    --gold-pale:  #D8C9AE;
-    --panel:      #0F0E0D;
-    --serif: 'Cormorant Garamond', Georgia, serif;
-    --sans:  'Jost', sans-serif;
-  }
+/* CURSOR */
+#cur{position:fixed;width:6px;height:6px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s;mix-blend-mode:multiply}
+#cur-ring{position:fixed;width:30px;height:30px;border:1px solid rgba(154,125,82,.3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .45s cubic-bezier(.25,.46,.45,.94),height .45s cubic-bezier(.25,.46,.45,.94),border-color .3s}
+.cx #cur{width:10px;height:10px}
+.cx #cur-ring{width:46px;height:46px;border-color:var(--gold)}
 
-  html { scroll-behavior: smooth; }
+/* GRAIN */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1000;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E")}
 
-  body {
-    background: var(--charcoal);
-    color: var(--cream);
-    font-family: var(--sans);
-    font-weight: 300;
-    overflow-x: hidden;
-    cursor: none;
-  }
+/* PROGRESS */
+#bar{position:fixed;top:0;left:0;height:1px;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-lt),transparent);z-index:500;transition:width .08s linear}
 
-  /* ── CURSOR ───────────────────────────── */
-  #cur {
-    position: fixed; width: 7px; height: 7px;
-    background: var(--gold-warm); border-radius: 50%;
-    pointer-events: none; z-index: 9999;
-    transform: translate(-50%,-50%);
-    transition: width .3s, height .3s;
-    mix-blend-mode: difference;
-  }
-  #cur-ring {
-    position: fixed; width: 33px; height: 33px;
-    border: 1px solid rgba(181,149,106,.42); border-radius: 50%;
-    pointer-events: none; z-index: 9998;
-    transform: translate(-50%,-50%);
-    transition: width .45s cubic-bezier(.25,.46,.45,.94),
-                height .45s cubic-bezier(.25,.46,.45,.94),
-                border-color .3s;
-  }
-  .cx #cur { width: 11px; height: 11px; }
-  .cx #cur-ring { width: 50px; height: 50px; border-color: var(--gold-warm); }
+/* NAV DOTS */
+#nav{position:fixed;right:2rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:11px;z-index:400}
+.dot{width:3px;height:3px;background:var(--stone-lt);border-radius:50%;cursor:pointer;transition:all .4s cubic-bezier(.34,1.56,.64,1);position:relative}
+.dot::after{content:attr(data-label);position:absolute;right:12px;top:50%;transform:translateY(-50%) translateX(5px);font-family:var(--sans);font-size:8px;font-weight:400;color:var(--stone);letter-spacing:.14em;white-space:nowrap;opacity:0;text-transform:uppercase;transition:all .3s}
+.dot:hover::after,.dot.on::after{opacity:1;transform:translateY(-50%) translateX(0)}
+.dot.on{background:var(--gold);width:3px;height:20px;border-radius:2px}
+.dot:hover{background:var(--gold-lt)}
 
-  /* ── GRAIN ────────────────────────────── */
-  body::before {
-    content:''; position:fixed; inset:0; pointer-events:none; z-index:1000; opacity:.38;
-    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
-  }
+/* SECTIONS */
+section{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:7rem 9vw}
+section.dark{background:var(--charcoal);color:var(--white)}
+section.light{background:var(--white);color:var(--ink)}
+section.off{background:var(--off);color:var(--ink)}
 
-  /* ── PROGRESS ─────────────────────────── */
-  #bar {
-    position:fixed; top:0; left:0; height:1px; width:0%;
-    background:linear-gradient(90deg,var(--gold),var(--gold-warm),transparent);
-    z-index:500; transition:width .08s linear;
-  }
+/* REVEALS */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .95s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.08s}.d2{transition-delay:.2s}.d3{transition-delay:.35s}
+.d4{transition-delay:.5s}.d5{transition-delay:.65s}.d6{transition-delay:.8s}
 
-  /* ── NAV DOTS ─────────────────────────── */
-  #nav {
-    position:fixed; right:2rem; top:50%; transform:translateY(-50%);
-    display:flex; flex-direction:column; gap:12px; z-index:400;
-  }
-  .dot {
-    width:3px; height:3px; background:var(--stone); border-radius:50%;
-    cursor:pointer; transition:all .4s cubic-bezier(.34,1.56,.64,1); position:relative;
-  }
-  .dot::after {
-    content:attr(data-label); position:absolute; right:12px; top:50%;
-    transform:translateY(-50%) translateX(5px);
-    font-family:var(--sans); font-size:8px; font-weight:400;
-    color:var(--stone); letter-spacing:.14em; white-space:nowrap;
-    opacity:0; text-transform:uppercase; transition:all .3s ease;
-  }
-  .dot:hover::after,.dot.on::after { opacity:1; transform:translateY(-50%) translateX(0); }
-  .dot.on { background:var(--gold); width:3px; height:20px; border-radius:2px; }
-  .dot:hover { background:var(--gold-warm); }
+/* ATOMS */
+.tag{font-family:var(--sans);font-size:.57rem;font-weight:400;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.rule{display:block;width:22px;height:1px;background:var(--gold);margin-bottom:1.5rem}
+.ht{font-family:var(--serif);font-weight:300;line-height:1.1;font-size:clamp(1.9rem,3.6vw,3.2rem);color:var(--ink)}
+.ht.lt{color:var(--white)}
 
-  /* ── SECTIONS ─────────────────────────── */
-  section {
-    min-height:100vh; display:flex; align-items:center;
-    position:relative; overflow:hidden; padding:7rem 9vw;
-  }
+/* ═══════════════════════
+   S1 CAPA
+═══════════════════════ */
+#s1{background:var(--white);padding:0}
+.s1-wrap{display:grid;grid-template-columns:1fr 180px;width:100%;height:100vh}
+.s1-main{display:flex;flex-direction:column;justify-content:center;padding:7rem 9vw;position:relative}
+.s1-tag{font-family:var(--sans);font-size:.56rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:3rem;opacity:0;animation:up 1s cubic-bezier(.16,1,.3,1) .25s forwards}
+.s1-title{font-family:var(--serif);font-weight:300;font-size:clamp(3rem,6vw,5.6rem);line-height:1.07;color:var(--ink);margin-bottom:2.8rem;opacity:0;animation:up 1.1s cubic-bezier(.16,1,.3,1) .42s forwards}
+.s1-title em{font-style:italic;color:var(--gold)}
+.s1-sub{font-size:.85rem;font-weight:300;color:var(--stone);line-height:2;max-width:440px;opacity:0;animation:up 1s cubic-bezier(.16,1,.3,1) .66s forwards}
+.s1-line{position:absolute;bottom:6rem;left:9vw;width:52%;height:1px;background:linear-gradient(90deg,var(--gold-pale),transparent);transform:scaleX(0);transform-origin:left;animation:grow 1.4s ease 1.1s forwards}
+.s1-scroll{position:absolute;bottom:2.8rem;left:9vw;display:flex;align-items:center;gap:.8rem;opacity:0;animation:fi 1s ease 1.6s forwards}
+.s1-scroll span{font-size:.54rem;letter-spacing:.22em;color:var(--stone-lt);text-transform:uppercase}
+.s1-scroll-ln{width:36px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);animation:pulse 2.5s ease-in-out infinite}
+.s1-aside{background:var(--off);border-left:1px solid var(--gold-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;padding:4rem 1rem;opacity:0;animation:fi 1.3s ease .9s forwards}
+.s1-aside-lbl{font-family:var(--sans);font-size:.53rem;letter-spacing:.24em;text-transform:uppercase;color:var(--stone-lt);writing-mode:vertical-rl;transform:rotate(180deg);line-height:2.3}
+.s1-aside-yr{font-family:var(--serif);font-size:.8rem;color:var(--gold)}
 
-  /* ── REVEALS ─────────────────────────── */
-  .rv {
-    opacity:0; transform:translateY(24px);
-    transition:opacity .95s cubic-bezier(.16,1,.3,1),
-               transform .95s cubic-bezier(.16,1,.3,1);
-  }
-  .rv.on { opacity:1; transform:translateY(0); }
-  .d1{transition-delay:.08s} .d2{transition-delay:.2s} .d3{transition-delay:.34s}
-  .d4{transition-delay:.5s}  .d5{transition-delay:.66s} .d6{transition-delay:.82s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes grow{to{transform:scaleX(1)}}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
 
-  /* ── ATOMS ────────────────────────────── */
-  .tag {
-    font-family:var(--sans); font-size:.58rem; font-weight:400;
-    letter-spacing:.28em; text-transform:uppercase; color:var(--gold); margin-bottom:.5rem;
-  }
-  .rule { display:block; width:24px; height:1px; background:var(--gold); margin-bottom:1.5rem; }
-  .serif { font-family:var(--serif); font-weight:300; line-height:1.1; }
+/* ═══════════════════════
+   S2 CENÁRIO
+═══════════════════════ */
+#s2{background:var(--off)}
+.s2-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 5vw;width:100%}
+.s2-head{grid-column:1/-1;margin-bottom:4rem}
+.pain{border-top:1px solid var(--pale);padding-top:1.3rem;margin-bottom:2.4rem;position:relative;cursor:default}
+.pain::before{content:'';position:absolute;top:-1px;left:0;width:0;height:1px;background:var(--gold);transition:width .65s cubic-bezier(.16,1,.3,1)}
+.pain:hover::before{width:100%}
+.pain-n{font-size:.57rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.5rem;font-weight:400}
+.pain-h{font-family:var(--serif);font-size:1.15rem;font-weight:400;color:var(--ink);line-height:1.3;margin-bottom:.6rem;transition:color .3s}
+.pain:hover .pain-h{color:var(--gold)}
+.pain-b{font-size:.79rem;font-weight:300;color:var(--stone);line-height:1.85}
 
-  /* ══════════════════════════════════════
-     S1 — CAPA
-  ══════════════════════════════════════ */
-  #s1 { background:var(--charcoal); padding:0; }
-  .s1-wrap { display:grid; grid-template-columns:1fr 195px; width:100%; height:100vh; }
-  .s1-main {
-    display:flex; flex-direction:column; justify-content:center;
-    padding:7rem 9vw; position:relative;
-  }
-  .s1-tag {
-    font-family:var(--sans); font-size:.57rem; letter-spacing:.3em;
-    text-transform:uppercase; color:var(--gold); margin-bottom:3rem;
-    opacity:0; animation:up 1s cubic-bezier(.16,1,.3,1) .25s forwards;
-  }
-  .s1-title {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(3rem,6.2vw,5.8rem); line-height:1.06; color:var(--cream);
-    margin-bottom:2.6rem;
-    opacity:0; animation:up 1.1s cubic-bezier(.16,1,.3,1) .42s forwards;
-  }
-  .s1-title em { font-style:italic; color:var(--gold-warm); }
-  .s1-sub {
-    font-size:.85rem; font-weight:300; color:var(--stone); line-height:1.95; max-width:450px;
-    opacity:0; animation:up 1s cubic-bezier(.16,1,.3,1) .66s forwards;
-  }
-  .s1-line {
-    position:absolute; bottom:5.8rem; left:9vw; width:54%; height:1px;
-    background:linear-gradient(90deg,var(--gold),transparent);
-    transform:scaleX(0); transform-origin:left;
-    animation:grow 1.4s ease 1.1s forwards;
-  }
-  .s1-scroll {
-    position:absolute; bottom:2.8rem; left:9vw;
-    display:flex; align-items:center; gap:.8rem;
-    opacity:0; animation:fi 1s ease 1.6s forwards;
-  }
-  .s1-scroll span {
-    font-size:.55rem; letter-spacing:.22em; color:var(--stone); text-transform:uppercase;
-  }
-  .s1-scroll-ln {
-    width:38px; height:1px;
-    background:linear-gradient(90deg,var(--gold),transparent);
-    animation:pulse 2.5s ease-in-out infinite;
-  }
-  .s1-panel {
-    background:#0c0c0b; border-left:1px solid var(--gold);
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:2.5rem; padding:4rem 1rem;
-    opacity:0; animation:fi 1.3s ease .9s forwards;
-  }
-  .s1-panel-lbl {
-    font-family:var(--sans); font-size:.54rem; letter-spacing:.24em; text-transform:uppercase;
-    color:var(--stone); writing-mode:vertical-rl; transform:rotate(180deg); line-height:2.3;
-  }
-  .s1-panel-yr { font-family:var(--serif); font-size:.8rem; color:var(--gold); font-weight:300; }
+/* ═══════════════════════
+   S3 COMO FUNCIONA
+═══════════════════════ */
+#s3{background:var(--white)}
+.s3-wrap{display:grid;grid-template-columns:1fr 1fr;gap:7vw;width:100%;align-items:start}
+.s3-body{font-size:.83rem;color:var(--stone);line-height:1.95;margin:1.6rem 0 2.4rem;max-width:430px}
+.flow{display:flex;flex-direction:column}
+.flow-step{border-top:1px solid var(--pale);padding:1.2rem 0;display:flex;align-items:flex-start;gap:1.2rem;cursor:default;transition:border-color .4s}
+.flow-step:last-child{border-bottom:1px solid var(--pale)}
+.flow-step:hover{border-top-color:var(--gold)}
+.flow-dot{width:5px;height:5px;border-radius:50%;background:var(--stone-lt);flex-shrink:0;margin-top:.4rem;transition:background .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.flow-step:hover .flow-dot{background:var(--gold);transform:scale(1.9)}
+.flow-txt{font-size:.81rem;color:var(--stone);line-height:1.75;transition:color .3s}
+.flow-step:hover .flow-txt{color:var(--ink)}
+.flow-txt strong{display:block;font-family:var(--serif);font-size:.95rem;font-weight:400;color:var(--ink);margin-bottom:.18rem}
+.s3-stat{background:var(--off);border:1px solid var(--gold-pale);padding:3.5rem 2.5rem;text-align:center;margin-top:5.5rem}
+.s3-stat-num{font-family:var(--serif);font-size:5.5rem;font-weight:300;color:var(--gold);line-height:1;margin-bottom:.3rem}
+.s3-stat-unit{font-size:.58rem;letter-spacing:.22em;color:var(--stone-lt);text-transform:uppercase;margin-bottom:1.8rem}
+.s3-stat-sep{width:28px;height:1px;background:var(--gold-pale);margin:0 auto 1.8rem}
+.s3-stat-sub{font-size:.7rem;color:var(--stone);line-height:1.85;letter-spacing:.03em}
 
-  @keyframes up  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes fi  { from{opacity:0} to{opacity:1} }
-  @keyframes grow{ to{transform:scaleX(1)} }
-  @keyframes pulse{ 0%,100%{opacity:.3} 50%{opacity:1} }
+/* ═══════════════════════
+   S4 LOOP ANIMADO
+═══════════════════════ */
+#s4{background:var(--off)}
+.s4-wrap{width:100%}
+.s4-lead{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-bottom:4rem;align-items:start}
+.s4-body-txt{font-size:.83rem;color:var(--stone);line-height:1.92;align-self:center}
 
-  /* ══════════════════════════════════════
-     S2 — O CENÁRIO
-  ══════════════════════════════════════ */
-  #s2 { background:var(--cream); color:var(--ink); }
-  .s2-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 5vw; width:100%; }
-  .s2-head { grid-column:1/-1; margin-bottom:4rem; }
-  .s2-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(1.9rem,3.8vw,3.4rem); line-height:1.1; color:var(--ink);
-  }
-  .pain {
-    border-top:1px solid var(--parchment); padding-top:1.3rem; margin-bottom:2.4rem;
-    position:relative; cursor:default;
-  }
-  .pain::before {
-    content:''; position:absolute; top:-1px; left:0;
-    width:0; height:1px; background:var(--gold);
-    transition:width .65s cubic-bezier(.16,1,.3,1);
-  }
-  .pain:hover::before { width:100%; }
-  .pain-n { font-family:var(--sans); font-size:.58rem; letter-spacing:.2em; color:var(--gold); margin-bottom:.5rem; font-weight:400; }
-  .pain-h {
-    font-family:var(--serif); font-size:1.16rem; font-weight:400;
-    color:var(--ink); line-height:1.3; margin-bottom:.6rem; transition:color .3s;
-  }
-  .pain:hover .pain-h { color:var(--gold); }
-  .pain-b { font-size:.79rem; font-weight:300; color:var(--stone); line-height:1.82; }
+/* Loop diagram */
+.loop-diagram{position:relative;width:380px;height:380px;margin:0 auto;flex-shrink:0}
+.loop-svg{position:absolute;inset:0;width:100%;height:100%}
+#loop-arc{stroke-dasharray:817;stroke-dashoffset:817;transition:stroke-dashoffset 2.2s cubic-bezier(.4,0,.2,1)}
+#loop-arc.go{stroke-dashoffset:0}
 
-  /* ══════════════════════════════════════
-     S3 — A INTELIGÊNCIA
-  ══════════════════════════════════════ */
-  #s3 { background:var(--charcoal); padding:0; display:grid; grid-template-columns:1fr 250px; align-items:stretch; }
-  .s3-main { padding:7rem 9vw; display:flex; flex-direction:column; justify-content:center; }
-  .s3-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(1.9rem,3.5vw,3.1rem); line-height:1.13; color:var(--cream);
-    margin:1.5rem 0 1.8rem;
-  }
-  .s3-body { font-size:.83rem; color:var(--stone); line-height:1.92; max-width:490px; margin-bottom:2.8rem; }
+.loop-node{position:absolute;display:flex;align-items:center;justify-content:center}
+.ln-dot{width:11px;height:11px;border-radius:50%;background:var(--pale);border:1.5px solid var(--gold-pale);flex-shrink:0;position:relative;z-index:2;cursor:default;transition:background .5s,border-color .5s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.ln-dot.lit{background:var(--gold);border-color:var(--gold);transform:scale(1.5)}
+.ln-label{position:absolute;display:flex;flex-direction:column;gap:2px;pointer-events:none;white-space:nowrap}
+.ln-top{top:22px;left:50%;transform:translateX(-50%);text-align:center}
+.ln-right{left:22px;top:50%;transform:translateY(-50%);text-align:left;padding-left:5px}
+.ln-bottom{bottom:22px;left:50%;transform:translateX(-50%);text-align:center}
+.ln-left{right:22px;top:50%;transform:translateY(-50%);text-align:right;padding-right:5px}
+.ln-num{font-size:.54rem;letter-spacing:.2em;color:var(--gold);font-weight:400}
+.ln-title{font-family:var(--serif);font-size:.95rem;font-weight:400;color:var(--ink);line-height:1.2;transition:color .4s}
+.ln-sub{font-size:.67rem;color:var(--stone);font-weight:300}
+.loop-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lc-inner{text-align:center}
+.lc-word{display:block;font-family:var(--serif);font-size:1.55rem;font-weight:300;color:var(--ink);line-height:1;margin-bottom:.3rem;transition:opacity .4s,transform .4s}
+.lc-sub{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--stone-lt)}
 
-  .ai-pillars { display:flex; flex-direction:column; }
-  .ai-p {
-    border-top:1px solid #232118; padding:1.05rem 0;
-    display:flex; align-items:flex-start; gap:1.1rem; cursor:default;
-    transition:border-color .4s;
-  }
-  .ai-p:last-child { border-bottom:1px solid #232118; }
-  .ai-p:hover { border-top-color:var(--gold); }
-  .ai-dot {
-    width:5px; height:5px; border-radius:50%; background:var(--stone);
-    flex-shrink:0; margin-top:.42rem;
-    transition:background .3s, transform .4s cubic-bezier(.34,1.56,.64,1);
-  }
-  .ai-p:hover .ai-dot { background:var(--gold-warm); transform:scale(1.9); }
-  .ai-txt { font-size:.81rem; color:var(--stone); line-height:1.72; transition:color .3s; }
-  .ai-p:hover .ai-txt { color:var(--cream); }
-  .ai-txt strong { display:block; font-family:var(--serif); font-size:.95rem; font-weight:400; color:var(--cream); margin-bottom:.18rem; }
+/* ═══════════════════════
+   S5 GAUGE
+═══════════════════════ */
+#s5{background:var(--white)}
+.s5-wrap{display:grid;grid-template-columns:1fr 1fr;gap:7vw;width:100%;align-items:start}
+.s5-body{font-size:.83rem;color:var(--stone);line-height:1.95;margin:1.6rem 0 1.4rem}
+.inertia-note{padding:1.5rem 1.8rem;background:var(--off);border-left:2px solid var(--gold-pale);transition:border-color .4s;margin-top:.2rem}
+.inertia-note:hover{border-left-color:var(--gold)}
+.inertia-note p{font-size:.79rem;color:var(--stone);line-height:1.85;font-style:italic}
+.inertia-note p span{font-style:normal;color:var(--ink);font-family:var(--serif);font-size:.9rem}
 
-  .s3-panel {
-    background:var(--panel); border-left:1px solid var(--gold);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:3rem 2rem; text-align:center; position:relative; overflow:hidden;
-  }
-  .s3-panel::after {
-    content:''; position:absolute; bottom:0; left:0; right:0; height:45%;
-    background:linear-gradient(to top,rgba(156,127,82,.05),transparent); pointer-events:none;
-  }
-  .s3-big { font-family:var(--serif); font-size:5rem; font-weight:300; color:var(--gold); line-height:1; margin-bottom:.3rem; }
-  .s3-unit { font-size:.58rem; letter-spacing:.22em; color:var(--stone); text-transform:uppercase; margin-bottom:1.8rem; }
-  .s3-sep { width:34px; height:1px; background:#282420; margin:0 auto 1.8rem; }
-  .s3-sub { font-size:.69rem; color:var(--stone); line-height:1.8; letter-spacing:.04em; }
+/* gauge bar */
+.gauge-box{margin-top:0}
+.gauge-title-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.2rem}
+.gauge-caption{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone-lt)}
+.gauge-value{font-family:var(--serif);font-size:1.1rem;color:var(--gold);transition:opacity .4s}
 
-  /* ══════════════════════════════════════
-     S4 — USO LIVRE
-  ══════════════════════════════════════ */
-  #s4 { background:var(--parchment); color:var(--ink); }
-  .s4-wrap { width:100%; }
-  .s4-lead { display:grid; grid-template-columns:1fr 1fr; gap:5vw; margin-bottom:4rem; }
-  .s4-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(1.9rem,3.6vw,3.2rem); line-height:1.1; color:var(--ink); margin:1.2rem 0 0;
-  }
-  .s4-body { font-size:.83rem; color:var(--stone); line-height:1.92; align-self:end; padding-bottom:.2rem; }
+.prec-labels{display:flex;justify-content:space-between;margin-bottom:.45rem}
+.pl{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--stone-lt);font-weight:400;transition:color .5s}
+.pl.lit{color:var(--gold)}
 
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
-  .card {
-    background:rgba(230,218,200,.45); padding:2rem 1.8rem;
-    position:relative; overflow:hidden; cursor:default; transition:background .45s;
-  }
-  .card::before {
-    content:''; position:absolute; top:0; left:0; right:0; height:1px;
-    background:var(--gold-pale); transition:background .4s;
-  }
-  .card:hover { background:rgba(230,218,200,.9); }
-  .card:hover::before { background:var(--gold); }
-  .card::after {
-    content:''; position:absolute; inset:0;
-    background:linear-gradient(135deg,transparent 55%,rgba(156,127,82,.05) 100%);
-    opacity:0; transition:opacity .5s; pointer-events:none;
-  }
-  .card:hover::after { opacity:1; }
-  .card-n { font-family:var(--sans); font-size:.57rem; letter-spacing:.2em; color:var(--gold); margin-bottom:.85rem; font-weight:400; }
-  .card-title { font-family:var(--serif); font-size:1.15rem; font-weight:400; color:var(--ink); margin-bottom:1.1rem; line-height:1.3; }
-  .card-price {
-    font-family:var(--serif); font-size:1.55rem; font-weight:300; color:var(--gold);
-    margin-bottom:.22rem; transition:transform .35s cubic-bezier(.34,1.56,.64,1);
-  }
-  .card:hover .card-price { transform:translateX(5px); }
-  .card-unit { font-size:.62rem; letter-spacing:.14em; color:var(--stone); text-transform:uppercase; margin-bottom:1.3rem; font-weight:400; }
-  .card-rule { border:none; border-top:1px solid var(--gold-pale); margin-bottom:1.1rem; transition:border-color .35s; }
-  .card:hover .card-rule { border-color:var(--gold-warm); }
-  .card-desc { font-size:.77rem; color:var(--stone); line-height:1.78; font-weight:300; }
+.prec-bar{display:flex;gap:2px;margin-bottom:2.8rem}
+.pb-seg{height:3px;flex:1;background:var(--pale);transition:background .8s ease}
+.pb-seg.lit{background:var(--gold)}
 
-  /* ══════════════════════════════════════
-     S5 — VANTAGEM DOS DADOS
-  ══════════════════════════════════════ */
-  #s5 { background:var(--charcoal); }
-  .s5-wrap { display:grid; grid-template-columns:1fr 1fr; gap:6vw; width:100%; align-items:start; }
-  .s5-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(1.8rem,3.2vw,2.9rem); line-height:1.14; color:var(--cream);
-    margin:1.4rem 0 1.6rem;
-  }
-  .s5-body { font-size:.82rem; color:var(--stone); line-height:1.92; max-width:430px; }
-  .insights { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
-  .ins {
-    background:var(--panel); padding:1.85rem 1.6rem;
-    border-top:1px solid #1d1c19; cursor:default;
-    transition:background .4s,border-color .4s; position:relative; overflow:hidden;
-  }
-  .ins::after {
-    content:''; position:absolute; bottom:0; left:0; right:0; height:0;
-    background:linear-gradient(to top,rgba(156,127,82,.07),transparent);
-    transition:height .5s; pointer-events:none;
-  }
-  .ins:hover { background:#131210; border-top-color:var(--gold); }
-  .ins:hover::after { height:100%; }
-  .ins-h {
-    font-family:var(--serif); font-size:.98rem; font-weight:400;
-    color:var(--cream); margin-bottom:.82rem; line-height:1.35; transition:color .3s;
-  }
-  .ins:hover .ins-h { color:var(--gold-warm); }
-  .ins-b { font-size:.74rem; color:var(--stone); line-height:1.72; font-weight:300; }
+/* milestones */
+.milestones{display:flex;flex-direction:column;gap:0}
+.ms{border-top:1px solid var(--pale);padding:.95rem 0;display:grid;grid-template-columns:56px 1fr;gap:.8rem;cursor:default;transition:border-color .4s}
+.ms:last-child{border-bottom:1px solid var(--pale)}
+.ms:hover{border-top-color:var(--gold)}
+.ms.active{border-top-color:var(--gold)}
+.ms-mark{font-family:var(--serif);font-size:1.2rem;font-weight:300;color:var(--gold-pale);transition:color .5s;line-height:1.3}
+.ms.active .ms-mark,.ms:hover .ms-mark{color:var(--gold)}
+.ms-h{font-family:var(--serif);font-size:.92rem;font-weight:400;color:var(--ink);margin-bottom:.2rem;line-height:1.3}
+.ms-b{font-size:.75rem;color:var(--stone);line-height:1.72;font-weight:300}
 
-  /* ══════════════════════════════════════
-     S6 — FLUXO
-  ══════════════════════════════════════ */
-  #s6 { background:var(--cream); color:var(--ink); flex-direction:column; align-items:flex-start; }
-  .s6-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(1.9rem,3.6vw,3.2rem); line-height:1.1; color:var(--ink); margin:1.2rem 0 0;
-  }
-  .steps { display:flex; align-items:flex-start; gap:0; width:100%; margin-top:3.8rem; position:relative; }
-  .steps::before {
-    content:''; position:absolute; top:26px; left:26px; right:26px; height:1px; background:var(--gold-pale);
-  }
-  .step { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 .8rem; cursor:default; }
-  .step-n {
-    width:52px; height:52px; border:1px solid var(--parchment);
-    display:flex; align-items:center; justify-content:center;
-    font-family:var(--serif); font-size:1.1rem; font-weight:300;
-    color:var(--stone); background:var(--cream); position:relative; z-index:1; margin-bottom:1.5rem;
-    transition:all .4s cubic-bezier(.34,1.56,.64,1);
-  }
-  .step:hover .step-n { background:var(--ink); border-color:var(--ink); color:var(--cream); transform:scale(1.1); }
-  .step:last-child .step-n { background:var(--gold); border-color:var(--gold); color:var(--cream); }
-  .step:last-child:hover .step-n { background:var(--ink); border-color:var(--ink); }
-  .step-t {
-    font-family:var(--serif); font-size:.93rem; font-weight:400;
-    color:var(--ink); margin-bottom:.45rem; line-height:1.3; transition:color .3s;
-  }
-  .step:hover .step-t { color:var(--gold); }
-  .step-d { font-size:.7rem; color:var(--stone); line-height:1.65; font-weight:300; }
+/* ═══════════════════════
+   S-COMPARE COMPARATIVO
+═══════════════════════ */
+#s-compare{background:var(--off)}
+.compare-wrap{width:100%}
+.compare-cols{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;margin-top:3.2rem;align-items:start}
+.compare-side{display:flex;flex-direction:column}
+.compare-lbl{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;padding-bottom:.8rem;font-weight:400}
+.compare-lbl.bad{color:var(--stone-lt)}
+.compare-lbl.good{color:var(--gold)}
+.compare-mid{display:flex;align-items:center;justify-content:center;padding-top:2rem}
+.compare-vs{font-family:var(--serif);font-size:.72rem;color:var(--stone-lt);writing-mode:vertical-rl;letter-spacing:.1em}
 
-  /* ══════════════════════════════════════
-     S7 — INVESTIMENTO
-  ══════════════════════════════════════ */
-  #s7 { background:var(--parchment); color:var(--ink); }
-  .s7-wrap { display:grid; grid-template-columns:1fr 1fr; gap:6vw; width:100%; align-items:start; }
-  .s7-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(1.8rem,3.4vw,3rem); line-height:1.1; color:var(--ink); margin:1.2rem 0 0;
-  }
-  .ptable { margin-top:2.6rem; }
-  .ptable-lbl { font-size:.6rem; letter-spacing:.2em; color:var(--stone); text-transform:uppercase; font-weight:400; margin-bottom:.6rem; }
-  .prow {
-    display:flex; justify-content:space-between; align-items:center;
-    padding:.95rem 0; border-top:1px solid var(--gold-pale);
-    cursor:default; transition:padding-left .35s;
-  }
-  .prow:hover { padding-left:9px; }
-  .prow:hover .prow-l { color:var(--gold); }
-  .prow-l { font-size:.78rem; color:var(--stone); font-weight:300; transition:color .3s; }
-  .prow-v { font-family:var(--serif); font-size:.92rem; color:var(--ink); }
-  .ptotal {
-    border-top:1px solid var(--gold); padding:1.2rem 0 0; margin-top:.12rem;
-    display:flex; justify-content:space-between; align-items:baseline; cursor:default;
-  }
-  .ptotal-l { font-family:var(--serif); font-size:1.05rem; color:var(--ink); }
-  .ptotal-v { font-family:var(--serif); font-size:1.6rem; font-weight:300; color:var(--gold); transition:letter-spacing .4s; }
-  .ptotal:hover .ptotal-v { letter-spacing:.03em; }
+.cstep{display:flex;align-items:flex-start;gap:.85rem;padding:.95rem 0;border-top:1px solid var(--pale);cursor:default;transition:border-color .4s;
+  opacity:0;transform:translateX(-14px);transition:opacity .55s ease,transform .55s ease,border-color .4s}
+.cstep.from-right{transform:translateX(14px)}
+.cstep.on{opacity:1;transform:translateX(0)}
+.cstep:hover{border-top-color:var(--gold-pale)}
+.cstep-icon{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;margin-top:.1rem}
+.ci-bad{background:var(--pale)}
+.ci-good{background:var(--green-soft)}
+.cstep-text{font-size:.77rem;color:var(--stone);line-height:1.55;font-weight:300}
+.cstep-text strong{display:block;font-family:var(--serif);font-size:.9rem;font-weight:400;color:var(--ink);margin-bottom:.08rem}
+.cstep-text.gold-h strong{color:var(--gold)}
 
-  .s7-roi { background:var(--ink); padding:2.5rem; border-top:1px solid var(--gold); margin-top:4rem; }
-  .roi-lbl { font-size:.58rem; letter-spacing:.22em; color:var(--gold); text-transform:uppercase; margin-bottom:1.6rem; font-weight:400; }
-  .rrow {
-    display:flex; justify-content:space-between; align-items:center;
-    padding:.85rem 0; border-top:1px solid #27231D;
-    cursor:default; transition:padding-left .3s;
-  }
-  .rrow:hover { padding-left:8px; }
-  .rrow-l { font-size:.76rem; color:var(--stone); font-weight:300; transition:color .3s; }
-  .rrow:hover .rrow-l { color:var(--cream); }
-  .rrow-v { font-family:var(--serif); font-size:.87rem; color:var(--cream); }
-  .rback { border-top:1px solid var(--gold); padding-top:1.2rem; margin-top:.12rem; display:flex; justify-content:space-between; align-items:center; }
-  .rback-l { font-size:.76rem; color:var(--stone); font-weight:300; }
-  .rback-v { font-family:var(--serif); font-size:1.4rem; font-weight:300; color:var(--gold); }
+/* ═══════════════════════
+   S6 USO LIVRE
+═══════════════════════ */
+#s6{background:var(--white)}
+.s6-wrap{width:100%}
+.s6-lead{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-bottom:4rem}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.card{background:var(--off);padding:2rem 1.8rem;position:relative;overflow:hidden;cursor:default;transition:background .4s}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--gold-pale);transition:background .4s}
+.card:hover{background:var(--pale)}
+.card:hover::before{background:var(--gold)}
+.card-n{font-size:.56rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.85rem;font-weight:400}
+.card-title{font-family:var(--serif);font-size:1.12rem;font-weight:400;color:var(--ink);margin-bottom:1rem;line-height:1.3}
+.card-price{font-family:var(--serif);font-size:1.5rem;font-weight:300;color:var(--gold);margin-bottom:.2rem;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.card:hover .card-price{transform:translateX(4px)}
+.card-unit{font-size:.6rem;letter-spacing:.14em;color:var(--stone-lt);text-transform:uppercase;margin-bottom:1.3rem}
+.card-rule{border:none;border-top:1px solid var(--gold-pale);margin-bottom:1.1rem}
+.card-desc{font-size:.77rem;color:var(--stone);line-height:1.8;font-weight:300}
 
-  /* ══════════════════════════════════════
-     S8 — ENCERRAMENTO
-  ══════════════════════════════════════ */
-  #s8 { background:var(--charcoal); padding:0; display:grid; grid-template-columns:1fr 195px; align-items:stretch; }
-  .s8-main { display:flex; flex-direction:column; justify-content:center; padding:7rem 9vw; position:relative; }
-  .s8-ht {
-    font-family:var(--serif); font-weight:300;
-    font-size:clamp(2rem,4.2vw,4rem); line-height:1.1; color:var(--cream);
-    margin:1.4rem 0 2.4rem;
-  }
-  .s8-sub { font-family:var(--serif); font-size:.98rem; font-style:italic; color:var(--stone); margin-bottom:3rem; }
-  .s8-btn {
-    display:inline-flex; align-items:center; gap:.85rem;
-    font-family:var(--sans); font-size:.6rem; font-weight:400;
-    letter-spacing:.22em; text-transform:uppercase; color:var(--gold);
-    border:1px solid rgba(156,127,82,.3); padding:1.1rem 2rem;
-    position:relative; overflow:hidden; cursor:pointer; background:transparent;
-    transition:color .45s,border-color .45s;
-  }
-  .s8-btn::before {
-    content:''; position:absolute; inset:0;
-    background:var(--gold); transform:scaleX(0); transform-origin:left;
-    transition:transform .5s cubic-bezier(.16,1,.3,1);
-  }
-  .s8-btn:hover::before { transform:scaleX(1); }
-  .s8-btn:hover { color:var(--charcoal); border-color:var(--gold); }
-  .s8-btn span,.s8-btn svg { position:relative; z-index:1; }
-  .s8-btn svg { transition:transform .3s; }
-  .s8-btn:hover svg { transform:translateX(5px); }
-  .s8-panel {
-    background:#0c0c0b; border-left:1px solid var(--gold);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:2rem; padding:4rem 1rem;
-  }
-  .s8-panel-txt {
-    font-family:var(--sans); font-size:.54rem; letter-spacing:.24em; text-transform:uppercase;
-    color:var(--stone); writing-mode:vertical-rl; transform:rotate(180deg); line-height:2.4;
-  }
+/* ═══════════════════════
+   S7 INVESTIMENTO
+═══════════════════════ */
+#s7{background:var(--off)}
+.s7-wrap{display:grid;grid-template-columns:1fr 1fr;gap:7vw;width:100%;align-items:start}
+.ptable{margin-top:2.6rem}
+.ptable-lbl{font-size:.58rem;letter-spacing:.2em;color:var(--stone-lt);text-transform:uppercase;margin-bottom:.6rem}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:.95rem 0;border-top:1px solid var(--pale);cursor:default;transition:padding-left .35s}
+.prow:hover{padding-left:8px}
+.prow:hover .prow-l{color:var(--gold)}
+.prow-l{font-size:.78rem;color:var(--stone);font-weight:300;transition:color .3s}
+.prow-v{font-family:var(--serif);font-size:.92rem;color:var(--ink-lt)}
+.ptotal{border-top:1px solid var(--gold-pale);padding:1.2rem 0 0;margin-top:.1rem;display:flex;justify-content:space-between;align-items:baseline;cursor:default}
+.ptotal:hover .ptotal-v{letter-spacing:.03em}
+.ptotal-l{font-family:var(--serif);font-size:1.05rem;color:var(--ink)}
+.ptotal-v{font-family:var(--serif);font-size:1.6rem;font-weight:300;color:var(--gold);transition:letter-spacing .4s}
+.roi-box{background:var(--white);border:1px solid var(--gold-pale);padding:2.4rem;margin-top:4rem}
+.roi-lbl{font-size:.57rem;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:1.5rem}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:.85rem 0;border-top:1px solid var(--pale);cursor:default;transition:padding-left .3s}
+.rrow:hover{padding-left:7px}
+.rrow:hover .rrow-l{color:var(--gold)}
+.rrow-l{font-size:.76rem;color:var(--stone);font-weight:300;transition:color .3s}
+.rrow-v{font-family:var(--serif);font-size:.88rem;color:var(--ink-lt)}
+.rback{border-top:1px solid var(--gold-pale);padding-top:1.2rem;margin-top:.1rem;display:flex;justify-content:space-between;align-items:center}
+.rback-l{font-size:.76rem;color:var(--stone)}
+.rback-v{font-family:var(--serif);font-size:1.4rem;font-weight:300;color:var(--gold)}
 
-  /* ── RESPONSIVE ──────────────────────── */
-  @media(max-width:768px){
-    section{padding:4rem 6vw}
-    .s1-wrap,#s3,#s8{grid-template-columns:1fr}
-    .s1-panel,.s3-panel,.s8-panel{display:none}
-    .s2-grid,.s4-lead,.cards,.s5-wrap,.insights,.s7-wrap{grid-template-columns:1fr}
-    .steps{flex-direction:column}
-    .steps::before{display:none}
-    #nav{display:none}
-  }
+/* ═══════════════════════
+   S8 ENCERRAMENTO
+═══════════════════════ */
+#s8{background:var(--white);padding:0;display:grid;grid-template-columns:1fr 180px;align-items:stretch}
+.s8-main{display:flex;flex-direction:column;justify-content:center;padding:7rem 9vw;position:relative}
+.s8-ht{font-family:var(--serif);font-weight:300;font-size:clamp(2rem,4vw,3.8rem);line-height:1.12;color:var(--ink);margin:1.5rem 0 2.4rem}
+.s8-sub{font-family:var(--serif);font-size:.97rem;font-style:italic;color:var(--stone);margin-bottom:3rem}
+.s8-btn{display:inline-flex;align-items:center;gap:.85rem;font-family:var(--sans);font-size:.59rem;font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-pale);padding:1.1rem 2rem;position:relative;overflow:hidden;cursor:pointer;background:transparent;transition:color .45s,border-color .45s}
+.s8-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.s8-btn:hover::before{transform:scaleX(1)}
+.s8-btn:hover{color:var(--white);border-color:var(--gold)}
+.s8-btn span,.s8-btn svg{position:relative;z-index:1}
+.s8-btn svg{transition:transform .3s}
+.s8-btn:hover svg{transform:translateX(5px)}
+.s8-aside{background:var(--off);border-left:1px solid var(--gold-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:4rem 1rem}
+.s8-aside-txt{font-family:var(--sans);font-size:.52rem;letter-spacing:.24em;text-transform:uppercase;color:var(--stone-lt);writing-mode:vertical-rl;transform:rotate(180deg);line-height:2.4}
+
+/* ── MOCKUP NAV ITEMS ── */
+.mk-nav{display:flex;align-items:center;padding:.44rem .55rem;border-radius:2px;font-size:.67rem;color:var(--stone);cursor:pointer;transition:all .2s;margin-bottom:.08rem;letter-spacing:.03em;gap:.5rem}
+.mk-nav:hover{background:var(--bg);color:var(--ink)}
+.mk-nav.mk-active{background:#EAD9C2;color:var(--gold)}
+
+  section{padding:4rem 6vw}
+  .s1-wrap,#s8{grid-template-columns:1fr}
+  .s1-aside,.s8-aside{display:none}
+  .s2-grid,.s3-wrap,.s4-lead,.s5-wrap,.s6-lead,.cards,.s7-wrap,.compare-cols{grid-template-columns:1fr}
+  .loop-diagram{width:300px;height:300px}
+  .compare-mid{display:none}
+  #nav{display:none}
+}
 </style>
 </head>
 <body>
-
 <div id="cur"></div>
 <div id="cur-ring"></div>
 <div id="bar"></div>
 
 <nav id="nav">
-  <div class="dot on"  data-section="0" data-label="Início"></div>
-  <div class="dot"     data-section="1" data-label="Cenário"></div>
-  <div class="dot"     data-section="2" data-label="Inteligência"></div>
-  <div class="dot"     data-section="3" data-label="Uso Livre"></div>
-  <div class="dot"     data-section="4" data-label="Vantagem"></div>
-  <div class="dot"     data-section="5" data-label="Fluxo"></div>
-  <div class="dot"     data-section="6" data-label="Investimento"></div>
-  <div class="dot"     data-section="7" data-label="Conversa"></div>
+  <div class="dot on" data-section="0" data-label="Início"></div>
+  <div class="dot"    data-section="1" data-label="Cenário"></div>
+  <div class="dot"    data-section="2" data-label="Como Funciona"></div>
+  <div class="dot"    data-section="3" data-label="Ciclo de Aprendizado"></div>
+  <div class="dot"    data-section="4" data-label="Com o Tempo"></div>
+  <div class="dot"    data-section="5" data-label="Antes × Depois"></div>
+  <div class="dot"    data-section="6" data-label="Uso Livre"></div>
+  <div class="dot"    data-section="7" data-label="A Plataforma"></div>
+  <div class="dot"    data-section="8" data-label="Investimento"></div>
+  <div class="dot"    data-section="9" data-label="Conversa"></div>
 </nav>
 
 
-<!-- ══ S1 — CAPA ════════════════════════ -->
-<section id="s1">
+<!-- S1 CAPA -->
+<section id="s1" class="light">
   <div class="s1-wrap">
     <div class="s1-main">
       <p class="s1-tag">Uma parceria para escalar sua visão</p>
-      <h1 class="s1-title">
-        Sua curadoria.<br>
-        <em>Sua assinatura.</em><br>
-        Seus clientes.
-      </h1>
-      <p class="s1-sub">
-        Uma plataforma de criação de imagens construída inteiramente<br>
-        a partir do seu olhar — e que seus clientes conhecem<br>
-        apenas como seu serviço.
-      </p>
+      <h1 class="s1-title">Sua curadoria.<br><em>Sua assinatura.</em><br>Seus clientes.</h1>
+      <p class="s1-sub">Uma plataforma de criação de imagens que já chega ao seu cliente moldada pelo seu repertório — e que aprende, de forma contínua, com cada um que a usa.</p>
       <div class="s1-line"></div>
-      <div class="s1-scroll">
-        <span>Descer</span>
-        <div class="s1-scroll-ln"></div>
-      </div>
+      <div class="s1-scroll"><span>Descer</span><div class="s1-scroll-ln"></div></div>
     </div>
-    <div class="s1-panel">
-      <p class="s1-panel-lbl">Proposta Comercial · Confidencial</p>
-      <p class="s1-panel-yr">2025</p>
+    <div class="s1-aside">
+      <p class="s1-aside-lbl">Proposta Comercial · Confidencial</p>
+      <p class="s1-aside-yr">2025</p>
     </div>
   </div>
 </section>
 
 
-<!-- ══ S2 — O CENÁRIO ═══════════════════ -->
-<section id="s2">
+<!-- S2 CENÁRIO -->
+<section id="s2" class="off">
   <div class="s2-grid">
     <div class="s2-head">
       <p class="tag rv">O cenário atual</p>
       <span class="rule rv d1"></span>
-      <h2 class="s2-ht rv d2">
-        Você carrega anos de olhar refinado.<br>O gargalo está na produção.
-      </h2>
+      <h2 class="ht rv d2">Você carrega anos de olhar refinado.<br>O gargalo está na produção.</h2>
     </div>
-
     <div class="pain rv d2">
       <p class="pain-n">01</p>
       <h3 class="pain-h">Cada entrega depende de terceiros</h3>
-      <p class="pain-b">Fotógrafo, estúdio, diretor de arte — cada campanha reinicia um processo que consome o tempo e a margem que deveriam ser inteiramente seus.</p>
+      <p class="pain-b">Fotógrafo, estúdio, diretor de arte — cada campanha reinicia um processo que consome tempo, margem e energia criativa que deveriam ser inteiramente seus.</p>
     </div>
     <div class="pain rv d3">
       <p class="pain-n">02</p>
       <h3 class="pain-h">A escala da operação tem teto</h3>
-      <p class="pain-b">O crescimento do seu negócio está limitado pela logística de produção, não pela amplitude da sua visão. Mais clientes significa mais pressão operacional.</p>
+      <p class="pain-b">O crescimento está limitado pela logística, não pela sua visão. Mais clientes significa mais pressão operacional, não mais receita proporcional.</p>
     </div>
     <div class="pain rv d4">
       <p class="pain-n">03</p>
       <h3 class="pain-h">Nenhuma concorrente acumula inteligência</h3>
-      <p class="pain-b">Decisões de direção visual ainda dependem de intuição. Não existe memória que se construa a cada projeto, nem aprendizado que se torne ativo do negócio.</p>
+      <p class="pain-b">Decisões de direção visual ainda dependem de intuição. Não existe memória que se construa ao longo dos projetos, nem aprendizado que vire ativo do negócio.</p>
     </div>
     <div class="pain rv d5">
       <p class="pain-n">04</p>
       <h3 class="pain-h">O projeto encerra, a receita também</h3>
-      <p class="pain-b">Entregas pontuais encerram o vínculo com o cliente. Não há razão estrutural para ele permanecer — nem uma plataforma que o mantenha dentro do seu ecossistema.</p>
+      <p class="pain-b">Entregas pontuais encerram o vínculo. Não há razão estrutural para o cliente permanecer — nem uma plataforma que o mantenha no seu ecossistema.</p>
     </div>
   </div>
 </section>
 
 
-<!-- ══ S3 — A INTELIGÊNCIA ══════════════ -->
-<section id="s3">
-  <div class="s3-main">
-    <p class="tag rv">Como a inteligência funciona</p>
-    <span class="rule rv d1"></span>
-    <h2 class="s3-ht rv d2">
-      Uma IA moldada<br>pelo seu repertório.<br>
-      Refinada continuamente<br>por quem entende de dados.
-    </h2>
-    <p class="s3-body rv d3">
-      Antes de chegar ao seu cliente, a plataforma é alimentada com a sua expertise — seus padrões estéticos, seu repertório de referências, sua leitura de marcas e posicionamento. A partir daí, cientistas de dados conduzem um processo contínuo de aprimoramento: cada uso gera dados que tornam a inteligência mais precisa, mais alinhada ao seu olhar e ao comportamento real de quem usa.
-    </p>
-    <div class="ai-pillars rv d4">
-      <div class="ai-p">
-        <div class="ai-dot"></div>
-        <div class="ai-txt">
-          <strong>Alimentação inicial pela sua expertise</strong>
-          Sua curadoria e seus critérios estéticos formam a fundação. A IA aprende o que distingue uma imagem comum de uma imagem que carrega o peso da sua assinatura.
+<!-- S3 COMO FUNCIONA -->
+<section id="s3" class="light">
+  <div class="s3-wrap">
+    <div>
+      <p class="tag rv">Como a plataforma funciona</p>
+      <span class="rule rv d1"></span>
+      <h2 class="ht rv d2">Já chega pronta.<br>Moldada pelo<br>seu repertório.</h2>
+      <p class="s3-body rv d3">Antes de ser entregue ao seu cliente, a plataforma é alimentada com a sua expertise — seus padrões estéticos, referências, sua leitura de marcas e posicionamento. A IA não começa do zero: ela começa pelo seu olhar.</p>
+      <p class="s3-body rv d3">A partir daí, o cliente usa livremente — sem pacotes, sem limites de geração. E a cada uso, o ciclo de aprendizado começa.</p>
+      <div class="flow rv d4">
+        <div class="flow-step">
+          <div class="flow-dot"></div>
+          <div class="flow-txt"><strong>Alimentada pela sua curadoria</strong>Seus critérios estéticos e leitura de marcas formam a base. A IA aprende o que distingue uma imagem comum de uma que carrega a sua assinatura.</div>
         </div>
-      </div>
-      <div class="ai-p">
-        <div class="ai-dot"></div>
-        <div class="ai-txt">
-          <strong>Aprimoramento contínuo com dados reais</strong>
-          Cada interação — cada escolha feita na plataforma — alimenta um ciclo de refinamento conduzido por cientistas de dados. A inteligência evolui com o uso.
+        <div class="flow-step">
+          <div class="flow-dot"></div>
+          <div class="flow-txt"><strong>Refinada por cientistas de dados</strong>Uma equipe dedicada conduz o aprimoramento contínuo da inteligência — com os dados gerados pelo uso real, transformando interações em evolução técnica.</div>
         </div>
-      </div>
-      <div class="ai-p">
-        <div class="ai-dot"></div>
-        <div class="ai-txt">
-          <strong>Um ativo que só cresce com o tempo</strong>
-          Com o uso, a plataforma se torna cada vez mais sua. O que começa como ferramenta torna-se uma vantagem competitiva que nenhuma concorrente consegue replicar.
+        <div class="flow-step">
+          <div class="flow-dot"></div>
+          <div class="flow-txt"><strong>Entregue como seu serviço</strong>Seus clientes acessam uma plataforma com o seu nome e identidade. O processo, invisível. A assinatura, sua.</div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="s3-panel rv">
-    <div class="s3-big" id="stat">&#60;5</div>
-    <div class="s3-unit">minutos</div>
-    <div class="s3-sep"></div>
-    <div class="s3-sub">do briefing<br>à imagem final</div>
+    <div>
+      <div class="s3-stat rv d3">
+        <div class="s3-stat-num" id="stat">&#60;5</div>
+        <div class="s3-stat-unit">minutos</div>
+        <div class="s3-stat-sep"></div>
+        <div class="s3-stat-sub">do briefing<br>à imagem final</div>
+      </div>
+    </div>
   </div>
 </section>
 
 
-<!-- ══ S4 — USO LIVRE ═══════════════════ -->
-<section id="s4">
+<!-- S4 CICLO DE APRENDIZADO (LOOP ANIMADO) -->
+<section id="s4" class="off">
   <div class="s4-wrap">
     <div class="s4-lead">
       <div>
+        <p class="tag rv">O ciclo de aprendizado</p>
+        <span class="rule rv d1"></span>
+        <h2 class="ht rv d2">A IA aprende<br>com cada um<br>que a usa.</h2>
+      </div>
+      <p class="s4-body-txt rv d3">Ao usar a plataforma, o cliente sinaliza o que gostou e o que não funcionou em cada saída. Esse feedback alimenta um ciclo contínuo — a inteligência aprende o gosto, o estilo e o repertório estético daquele cliente específico. Com o tempo, as entregas ficam cada vez mais precisas e naturais. Sem briefing repetido. Sem retrabalho.</p>
+    </div>
+
+    <!-- LOOP DIAGRAM -->
+    <div class="loop-diagram rv d2" id="loop-diagram">
+      <svg class="loop-svg" viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- background ring -->
+        <circle cx="190" cy="190" r="145" stroke="#E8E0D4" stroke-width="1"/>
+        <!-- animated gold ring -->
+        <circle cx="190" cy="190" r="145" stroke="url(#gg)" stroke-width="1.5"
+          stroke-dasharray="911" stroke-dashoffset="911"
+          stroke-linecap="round" id="loop-arc"
+          transform="rotate(-90 190 190)"/>
+        <!-- arrowhead dot at end (will orbit) -->
+        <circle id="loop-tip" cx="190" cy="45" r="4" fill="#C4A876" opacity="0"/>
+        <defs>
+          <linearGradient id="gg" x1="0" y1="0" x2="380" y2="380" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9A7D52"/>
+            <stop offset="100%" stop-color="#C4A876"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- 4 nodes positioned on circle -->
+      <!-- top -->
+      <div class="loop-node" style="top:14px;left:50%;transform:translateX(-50%)">
+        <div class="ln-dot" id="ln0"></div>
+        <div class="ln-label ln-top">
+          <span class="ln-num">01</span>
+          <span class="ln-title">Usa livremente</span>
+          <span class="ln-sub">sem pacotes, sem limites</span>
+        </div>
+      </div>
+      <!-- right -->
+      <div class="loop-node" style="top:50%;right:14px;transform:translateY(-50%)">
+        <div class="ln-dot" id="ln1"></div>
+        <div class="ln-label ln-right">
+          <span class="ln-num">02</span>
+          <span class="ln-title">Reage à saída</span>
+          <span class="ln-sub">gostou · não gostou</span>
+        </div>
+      </div>
+      <!-- bottom -->
+      <div class="loop-node" style="bottom:14px;left:50%;transform:translateX(-50%)">
+        <div class="ln-dot" id="ln2"></div>
+        <div class="ln-label ln-bottom">
+          <span class="ln-num">03</span>
+          <span class="ln-title">IA absorve</span>
+          <span class="ln-sub">cientistas refinam</span>
+        </div>
+      </div>
+      <!-- left -->
+      <div class="loop-node" style="top:50%;left:14px;transform:translateY(-50%)">
+        <div class="ln-dot" id="ln3"></div>
+        <div class="ln-label ln-left">
+          <span class="ln-num">04</span>
+          <span class="ln-title">Saída melhora</span>
+          <span class="ln-sub">ciclo recomeça</span>
+        </div>
+      </div>
+
+      <!-- centre -->
+      <div class="loop-center">
+        <div class="lc-inner">
+          <span class="lc-word" id="lc-word">Aprende</span>
+          <span class="lc-sub">continuamente</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- S5 COM O TEMPO (GAUGE) -->
+<section id="s5" class="light">
+  <div class="s5-wrap">
+    <div>
+      <p class="tag rv">O valor que se acumula</p>
+      <span class="rule rv d1"></span>
+      <h2 class="ht rv d2">Quanto mais tempo<br>de uso, mais difícil<br>é abrir mão.</h2>
+      <p class="s5-body rv d3">A inteligência que se forma não é genérica — ela é construída com os dados daquele cliente específico, dentro da sua plataforma. Com o tempo, isso se torna um ativo de difícil substituição.</p>
+      <div class="inertia-note rv d4">
+        <p><span>Não existe hoje nada semelhante disponível no mercado.</span> Nem a combinação de curadoria como base, nem o aprendizado por usuário, nem o modelo de plataforma própria com inteligência que evolui continuamente. Quem começar agora construirá uma distância impossível de recuperar.</p>
+      </div>
+    </div>
+
+    <!-- PRECISION GAUGE -->
+    <div class="gauge-box rv d3" id="gauge-box">
+      <div class="gauge-title-row">
+        <span class="gauge-caption">Precisão acumulada</span>
+        <span class="gauge-value" id="gauge-val">—</span>
+      </div>
+
+      <div class="prec-labels">
+        <span class="pl" data-from="0"  data-to="2">Calibrado</span>
+        <span class="pl" data-from="3"  data-to="5">Alinhado</span>
+        <span class="pl" data-from="6"  data-to="8">Preciso</span>
+        <span class="pl" data-from="9"  data-to="11">Indispensável</span>
+      </div>
+      <div class="prec-bar" id="prec-bar">
+        <div class="pb-seg" data-i="0"></div><div class="pb-seg" data-i="1"></div>
+        <div class="pb-seg" data-i="2"></div><div class="pb-seg" data-i="3"></div>
+        <div class="pb-seg" data-i="4"></div><div class="pb-seg" data-i="5"></div>
+        <div class="pb-seg" data-i="6"></div><div class="pb-seg" data-i="7"></div>
+        <div class="pb-seg" data-i="8"></div><div class="pb-seg" data-i="9"></div>
+        <div class="pb-seg" data-i="10"></div><div class="pb-seg" data-i="11"></div>
+      </div>
+
+      <div class="milestones" id="milestones">
+        <div class="ms" data-segs="2" data-label="Calibrado">
+          <div class="ms-mark">Mês 1</div>
+          <div><p class="ms-h">IA já calibrada</p><p class="ms-b">A plataforma chega moldada pela sua curadoria. O cliente começa a usar e a inteligência começa a aprender.</p></div>
+        </div>
+        <div class="ms" data-segs="5" data-label="Alinhado">
+          <div class="ms-mark">Mês 3</div>
+          <div><p class="ms-h">Saídas notavelmente alinhadas</p><p class="ms-b">O retrabalho cai. As entregas espelham o gosto do cliente sem briefing repetido.</p></div>
+        </div>
+        <div class="ms" data-segs="9" data-label="Preciso">
+          <div class="ms-mark">Mês 6</div>
+          <div><p class="ms-h">IA conhece o repertório</p><p class="ms-b">A inteligência conhece aquele cliente melhor do que qualquer documento poderia descrever.</p></div>
+        </div>
+        <div class="ms" data-segs="12" data-label="Indispensável">
+          <div class="ms-mark">∞</div>
+          <div><p class="ms-h">Ativo exclusivo</p><p class="ms-b">Trocar de plataforma significa perder tudo. Nenhuma outra ferramenta começa de onde essa para.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- S-COMPARE ANTES × DEPOIS (COMPARATIVO VISUAL) -->
+<section id="s-compare" class="off">
+  <div class="compare-wrap">
+    <p class="tag rv">O antes e o depois</p>
+    <span class="rule rv d1"></span>
+    <h2 class="ht rv d2">O caminho que você percorre hoje.<br>O caminho que você passa a ter.</h2>
+
+    <div class="compare-cols" id="compare-cols">
+      <!-- LADO ESQUERDO: processo atual -->
+      <div class="compare-side">
+        <p class="compare-lbl bad">Processo atual</p>
+        <div class="cstep"         data-d="0"><div class="cstep-icon ci-bad">📋</div><div class="cstep-text"><strong>Brief do cliente</strong>Você recebe o pedido e precisa orçar uma produção externa</div></div>
+        <div class="cstep"         data-d="1"><div class="cstep-icon ci-bad">📞</div><div class="cstep-text"><strong>Contato com terceiros</strong>Fotógrafo, estúdio, diretor de arte, modelos, pós-produção</div></div>
+        <div class="cstep"         data-d="2"><div class="cstep-icon ci-bad">⏳</div><div class="cstep-text"><strong>Espera de semanas</strong>Agendamento, produção, edição, rodadas de aprovação</div></div>
+        <div class="cstep"         data-d="3"><div class="cstep-icon ci-bad">💸</div><div class="cstep-text"><strong>Custo alto, margem comprimida</strong>Risco de retrabalho, atrasos e dependência de agenda alheia</div></div>
+        <div class="cstep"         data-d="4"><div class="cstep-icon ci-bad">🔚</div><div class="cstep-text"><strong>Entrega e encerramento</strong>O projeto acaba. O cliente vai embora. Tudo recomeça do zero.</div></div>
+      </div>
+
+      <div class="compare-mid"><span class="compare-vs">vs</span></div>
+
+      <!-- LADO DIREITO: com a plataforma -->
+      <div class="compare-side">
+        <p class="compare-lbl good">Com a plataforma</p>
+        <div class="cstep from-right" data-d="0"><div class="cstep-icon ci-good">✦</div><div class="cstep-text gold-h"><strong>Brief do cliente</strong>Você abre a plataforma — já moldada pela sua curadoria</div></div>
+        <div class="cstep from-right" data-d="1"><div class="cstep-icon ci-good">⚙️</div><div class="cstep-text gold-h"><strong>Você configura</strong>Estética, território, posicionamento — em minutos</div></div>
+        <div class="cstep from-right" data-d="2"><div class="cstep-icon ci-good">⚡</div><div class="cstep-text gold-h"><strong>IA gera em &lt;5 min</strong>Alta resolução, com a sua assinatura. Sem terceiros.</div></div>
+        <div class="cstep from-right" data-d="3"><div class="cstep-icon ci-good">📈</div><div class="cstep-text gold-h"><strong>Margem alta, custo zero de produção</strong>Nenhuma agenda alheia. Nenhum retrabalho externo.</div></div>
+        <div class="cstep from-right" data-d="4"><div class="cstep-icon ci-good">🔄</div><div class="cstep-text gold-h"><strong>Cliente permanece no ecossistema</strong>A IA aprende com ele — e ele tem razão para voltar sempre.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- S6 USO LIVRE -->
+<section id="s6" class="light">
+  <div class="s6-wrap">
+    <div class="s6-lead">
+      <div>
         <p class="tag rv">Como você usa</p>
         <span class="rule rv d1"></span>
-        <h2 class="s4-ht rv d2">
-          Sem pacotes.<br>Sem limites de uso.<br>Sem restrições.
-        </h2>
+        <h2 class="ht rv d2">Sem pacotes.<br>Sem limites.<br>Sem restrições.</h2>
       </div>
-      <p class="s4-body rv d3">
-        A plataforma é sua para usar como e quando quiser — para um único projeto de alto valor, para volume contínuo, ou para qualquer combinação entre os dois. Você decide o ritmo e o modelo de negócio. A tecnologia se adapta à sua visão, não o contrário. Cada forma de uso é uma oportunidade de receita diferente — e todas são possíveis ao mesmo tempo.
-      </p>
+      <p class="rv d3" style="font-size:.83rem;color:var(--stone);line-height:1.92;align-self:end">A plataforma é sua para usar como e quando quiser — para um único projeto de alto valor, para volume contínuo, ou qualquer combinação. Você decide o ritmo. A tecnologia se adapta à sua visão.</p>
     </div>
     <div class="cards">
       <div class="card rv d2">
@@ -590,7 +582,7 @@
         <p class="card-price">R$ 2.000 – 6.000</p>
         <p class="card-unit">por coleção</p>
         <hr class="card-rule">
-        <p class="card-desc">Imagens conceituais para apresentar uma coleção ao mercado, a compradores ou a investidores. Entregue em horas, com a identidade e o peso da sua marca.</p>
+        <p class="card-desc">Imagens conceituais para apresentar uma coleção ao mercado, compradores ou investidores. Entregue em horas, com o peso da sua assinatura.</p>
       </div>
       <div class="card rv d3">
         <p class="card-n">02</p>
@@ -598,7 +590,7 @@
         <p class="card-price">R$ 4.000 – 10.000</p>
         <p class="card-unit">por projeto</p>
         <hr class="card-rule">
-        <p class="card-desc">Inclua a criação de imagens como parte da entrega estratégica. Eleva o valor percebido do projeto sem acrescentar semanas de produção ou dependência externa.</p>
+        <p class="card-desc">Inclua a criação de imagens na entrega estratégica. Eleva o valor percebido sem acrescentar semanas de produção ou dependência externa.</p>
       </div>
       <div class="card rv d4">
         <p class="card-n">03</p>
@@ -606,232 +598,522 @@
         <p class="card-price">R$ 2.000 – 5.000</p>
         <p class="card-unit">por cliente · mês</p>
         <hr class="card-rule">
-        <p class="card-desc">Ofereça um fluxo permanente de imagens editoriais para campanhas e redes sociais. O cliente permanece no seu ecossistema — e na sua fatura — todo mês.</p>
+        <p class="card-desc">Um fluxo permanente de imagens editoriais. O cliente permanece no seu ecossistema — e na sua fatura — todo mês.</p>
       </div>
     </div>
   </div>
 </section>
 
 
-<!-- ══ S5 — VANTAGEM DOS DADOS ══════════ -->
-<section id="s5">
-  <div class="s5-wrap">
-    <div>
-      <p class="tag rv">O que nenhuma concorrente constrói</p>
-      <span class="rule rv d1"></span>
-      <h2 class="s5-ht rv d2">
-        Com o tempo, você passa a saber o que seu cliente deseja antes de ele saber.
-      </h2>
-      <p class="s5-body rv d3">
-        Cada interação na plataforma gera dados que retroalimentam a inteligência e enriquecem o seu conhecimento de mercado. O resultado é um ativo exclusivo — que cresce com o uso e pertence inteiramente ao seu negócio.
-      </p>
-    </div>
-    <div class="insights">
-      <div class="ins rv d2">
-        <h3 class="ins-h">Repertório estético por cliente</h3>
-        <p class="ins-b">Quais referências visuais cada marca escolhe com mais frequência — uma base objetiva para recomendar direções com autoridade e antecedência.</p>
-      </div>
-      <div class="ins rv d3">
-        <h3 class="ins-h">Padrões de demanda ao longo do ano</h3>
-        <p class="ins-b">Quando cada tipo de cliente precisa de mais conteúdo — organize sua agenda, antecipe propostas e evite os períodos de baixa receita.</p>
-      </div>
-      <div class="ins rv d4">
-        <h3 class="ins-h">O que funciona por nicho e posicionamento</h3>
-        <p class="ins-b">Quais combinações de estética e território de marca geraram mais resultado — um dado que você transforma em consultoria estratégica de alto valor.</p>
-      </div>
-      <div class="ins rv d5">
-        <h3 class="ins-h">Identidade visual em evolução</h3>
-        <p class="ins-b">A IA aprende o DNA visual de cada marca com o tempo. Quanto mais uso, mais precisa e coerente a entrega — sem briefing repetido, sem retrabalho.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ══ S6 — FLUXO ════════════════════════ -->
-<section id="s6">
+<!-- S-MOCKUP A PLATAFORMA -->
+<section id="s-mockup" style="background:var(--off);padding:7rem 9vw;min-height:100vh;display:flex;align-items:center;flex-direction:column;justify-content:center">
   <div style="width:100%">
-    <p class="tag rv">O fluxo na prática</p>
-    <span class="rule rv d1"></span>
-    <h2 class="s6-ht rv d2">
-      Do briefing à entrega.<br>Sem revelar o processo.
+    <p class="tag rv" style="text-align:center;margin-bottom:.5rem">A plataforma</p>
+    <span class="rule rv d1" style="margin:0 auto 1.5rem"></span>
+    <h2 class="ht rv d2" style="text-align:center;margin-bottom:.6rem">
+      É assim que sua cliente<br>vê e usa o estúdio.
     </h2>
-    <div class="steps">
-      <div class="step rv d2">
-        <div class="step-n">1</div>
-        <p class="step-t">O cliente traz o desafio</p>
-        <p class="step-d">Objetivo, território de marca, público e referências de posicionamento</p>
+    <p class="rv d3" style="text-align:center;font-size:.83rem;color:var(--stone);line-height:1.9;margin-bottom:2.8rem;max-width:480px;margin-left:auto;margin-right:auto">
+      Navegue pelo painel — onboarding, criação, galeria, feedbacks e insights. Tudo com o seu nome.
+    </p>
+
+    <!-- MOCKUP SHELL -->
+    <div class="rv d4" style="width:100%;max-width:1040px;margin:0 auto">
+
+      <!-- browser chrome -->
+      <div style="background:#EDEBE8;border-radius:8px 8px 0 0;border:1px solid var(--gold-pale);border-bottom:none;padding:.5rem .9rem;display:flex;align-items:center;gap:.6rem">
+        <div style="display:flex;gap:4px">
+          <div style="width:9px;height:9px;border-radius:50%;background:#E8A090"></div>
+          <div style="width:9px;height:9px;border-radius:50%;background:#E8C87A"></div>
+          <div style="width:9px;height:9px;border-radius:50%;background:#8CC88A"></div>
+        </div>
+        <div style="flex:1;background:#fff;border:1px solid var(--gold-pale);border-radius:3px;padding:.24rem .7rem;font-size:.6rem;color:var(--stone);letter-spacing:.04em;display:flex;align-items:center;gap:.4rem">
+          <span style="font-size:.56rem;color:var(--stone-lt)">🔒</span>estudio.wanessapeixoto.com
+        </div>
       </div>
-      <div class="step rv d3">
-        <div class="step-n">2</div>
-        <p class="step-t">Você orienta a plataforma</p>
-        <p class="step-d">Sua curadoria define estética, ambiente e o território visual da entrega</p>
-      </div>
-      <div class="step rv d4">
-        <div class="step-n">3</div>
-        <p class="step-t">A inteligência cria</p>
-        <p class="step-d">Imagens em alta resolução, alinhadas ao repertório que moldou a IA</p>
-      </div>
-      <div class="step rv d5">
-        <div class="step-n">4</div>
-        <p class="step-t">Você refina e assina</p>
-        <p class="step-d">A entrega sai com a sua marca — o processo permanece invisível</p>
-      </div>
-      <div class="step rv" style="transition-delay:.82s">
-        <div class="step-n">5</div>
-        <p class="step-t">A inteligência aprende</p>
-        <p class="step-d">Cada projeto alimenta o ciclo de refinamento e amplia sua vantagem</p>
-      </div>
-    </div>
+
+      <!-- app frame -->
+      <div id="mk-app" style="background:#fff;border:1px solid var(--gold-pale);border-radius:0 0 8px 8px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:48px 1fr;min-height:640px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.07)">
+
+        <!-- topbar -->
+        <div style="grid-column:1/-1;border-bottom:1px solid #E6DDD2;display:flex;align-items:center;padding:0 1.5rem;gap:1.2rem;background:#fff">
+          <span style="font-family:var(--serif);font-size:.95rem;color:var(--ink)">Wanessa Peixoto <em style="color:var(--gold)">Estúdio</em></span>
+          <div style="width:1px;height:16px;background:#E6DDD2"></div>
+          <span style="font-size:.58rem;color:var(--stone);letter-spacing:.08em">Maison Dulce</span>
+          <div style="flex:1"></div>
+          <div id="mk-bell" onclick="mkToggleNotif()" style="width:26px;height:26px;border-radius:50%;border:1px solid #E6DDD2;display:flex;align-items:center;justify-content:center;font-size:.68rem;cursor:pointer;position:relative">
+            🔔<div id="mk-bell-dot" style="position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--gold);border:1px solid #fff"></div>
+          </div>
+          <!-- notif dropdown -->
+          <div id="mk-notif-panel" style="position:absolute;top:42px;right:9vw;width:290px;background:#fff;border:1px solid #E6DDD2;border-radius:4px;box-shadow:0 10px 32px rgba(0,0,0,.1);z-index:50;display:none">
+            <div style="padding:.8rem 1.1rem;border-bottom:1px solid #E6DDD2;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-family:var(--serif);font-size:.9rem;color:var(--ink)">Notificações</span>
+              <span onclick="mkClearNotifs()" style="font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--stone-lt);cursor:pointer">Limpar</span>
+            </div>
+            <div style="padding:.85rem 1.1rem;border-bottom:1px solid #EFE8DF;display:flex;gap:.8rem">
+              <div style="width:28px;height:28px;border-radius:50%;background:#F5EFE4;border:1px solid #EAD9C2;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0">✦</div>
+              <div><p style="font-family:var(--serif);font-size:.82rem;color:var(--ink);margin-bottom:.18rem">Calibração subiu 9%</p><p style="font-size:.63rem;color:var(--stone);line-height:1.45">A IA identificou novos padrões no seu repertório visual.</p><p style="font-size:.56rem;color:var(--stone-lt);margin-top:.25rem">Há 2 horas</p></div>
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:.3rem" id="mk-nd1"></div>
+            </div>
+            <div style="padding:.85rem 1.1rem;display:flex;gap:.8rem">
+              <div style="width:28px;height:28px;border-radius:50%;background:#EFF5EF;border:1px solid #C8DCC8;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0">◉</div>
+              <div><p style="font-family:var(--serif);font-size:.82rem;color:var(--ink);margin-bottom:.18rem">Padrão identificado</p><p style="font-size:.63rem;color:var(--stone);line-height:1.45">85mm + Dramática editorial em 71% das aprovações.</p><p style="font-size:.56rem;color:var(--stone-lt);margin-top:.25rem">Ontem</p></div>
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:.3rem" id="mk-nd2"></div>
+            </div>
+          </div>
+          <span style="font-size:.6rem;color:var(--stone-lt);letter-spacing:.06em">Dulce A.</span>
+          <div style="width:26px;height:26px;border-radius:50%;background:#EAD9C2;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:.72rem;color:var(--gold)">D</div>
+        </div>
+
+        <!-- sidebar -->
+        <div style="background:#FDFAF7;border-right:1px solid #E6DDD2;padding:1.3rem 0;display:flex;flex-direction:column;gap:0">
+          <div style="padding:0 1.1rem;margin-bottom:1.3rem">
+            <p style="font-size:.49rem;letter-spacing:.26em;text-transform:uppercase;color:#C2BAB2;margin-bottom:.75rem">Principal</p>
+            <div class="mk-nav" onclick="mkGoTo('dashboard')" id="mk-n0">◈ &nbsp;Dashboard</div>
+            <div class="mk-nav mk-active" onclick="mkGoTo('nova')" id="mk-n1">✦ &nbsp;Nova Criação</div>
+            <div class="mk-nav" onclick="mkGoTo('galeria')" id="mk-n2">◫ &nbsp;Galeria <span style="margin-left:auto;font-size:.52rem;background:var(--gold);color:#fff;padding:.12rem .4rem;border-radius:8px">24</span></div>
+            <div class="mk-nav" onclick="mkGoTo('historico')" id="mk-n3">◷ &nbsp;Histórico</div>
+          </div>
+          <div style="height:1px;background:#E6DDD2;margin:0 1.1rem .9rem"></div>
+          <div style="padding:0 1.1rem;margin-bottom:1.3rem">
+            <p style="font-size:.49rem;letter-spacing:.26em;text-transform:uppercase;color:#C2BAB2;margin-bottom:.75rem">Análise</p>
+            <div class="mk-nav" onclick="mkGoTo('insights')" id="mk-n4">◉ &nbsp;Insights</div>
+            <div class="mk-nav" onclick="mkGoTo('perfil')" id="mk-n5">◌ &nbsp;Meu Perfil</div>
+          </div>
+          <div style="height:1px;background:#E6DDD2;margin:0 1.1rem .9rem"></div>
+          <div style="margin:0 1.1rem;padding:.9rem 1rem;background:#F5EFE4;border:1px solid #EAD9C2;border-radius:2px">
+            <p style="font-size:.49rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem">Aprendizado IA</p>
+            <div style="height:2px;background:#EAD9C2;border-radius:1px;margin-bottom:.35rem"><div style="height:100%;width:68%;background:linear-gradient(90deg,var(--gold),#C4A876);border-radius:1px"></div></div>
+            <p style="font-size:.58rem;color:var(--stone);line-height:1.45">68% calibrada · <strong style="color:var(--gold)">Evoluindo</strong></p>
+          </div>
+        </div>
+
+        <!-- main content area -->
+        <div id="mk-main" style="overflow-y:auto;padding:1.6rem 1.8rem;display:flex;flex-direction:column;gap:1.4rem">
+
+          <!-- ONBOARDING overlay (shown first) -->
+          <div id="mk-onboarding" style="position:absolute;inset:0;background:#fff;z-index:40;display:flex;align-items:center;justify-content:center;padding:2.5rem;border-radius:0 0 8px 8px;transition:opacity .5s ease">
+            <div style="width:100%;max-width:460px">
+              <!-- steps bar -->
+              <div style="display:flex;gap:3px;margin-bottom:2.2rem">
+                <div style="height:1px;flex:1;background:var(--gold)" id="mk-s0"></div>
+                <div style="height:1px;flex:1;background:#E6DDD2" id="mk-s1"></div>
+                <div style="height:1px;flex:1;background:#E6DDD2" id="mk-s2"></div>
+              </div>
+
+              <!-- step 1 -->
+              <div id="mk-ob1" style="display:block">
+                <p style="font-size:.52rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem">Primeiro acesso · 1 de 3</p>
+                <h3 style="font-family:var(--serif);font-size:1.9rem;font-weight:300;color:var(--ink);line-height:1.1;margin-bottom:.65rem">Vamos conhecer<br>a sua marca.</h3>
+                <p style="font-size:.76rem;color:var(--stone);line-height:1.8;margin-bottom:1.6rem">Essas informações moldam a inteligência da plataforma antes da sua primeira criação.</p>
+                <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:1.4rem">
+                  <div><p style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">Nome da marca</p><input style="width:100%;background:#F7F3EE;border:1px solid #E6DDD2;padding:.52rem .8rem;font-family:var(--sans);font-size:.7rem;color:var(--ink);outline:none;border-radius:2px" value="Maison Dulce"/></div>
+                  <div><p style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">Posicionamento</p><div style="display:flex;gap:.35rem;flex-wrap:wrap"><span style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Comercial</span><span style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Premium</span><span style="padding:.3rem .7rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.63rem;color:var(--gold)">Luxo absoluto</span></div></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end">
+                  <button onclick="mkObNext(2)" style="display:flex;align-items:center;gap:.6rem;padding:.65rem 1.5rem;background:var(--gold);font-family:var(--sans);font-size:.58rem;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:#fff;border:none;cursor:pointer;border-radius:2px">Continuar →</button>
+                </div>
+              </div>
+
+              <!-- step 2 -->
+              <div id="mk-ob2" style="display:none">
+                <p style="font-size:.52rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem">Primeiro acesso · 2 de 3</p>
+                <h3 style="font-family:var(--serif);font-size:1.9rem;font-weight:300;color:var(--ink);line-height:1.1;margin-bottom:.65rem">Quais imagens<br>representam seu olhar?</h3>
+                <p style="font-size:.76rem;color:var(--stone);line-height:1.8;margin-bottom:1.4rem">Selecione as referências que mais se alinham ao DNA da sua marca.</p>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:.9rem">
+                  <div style="aspect-ratio:2/3;border-radius:2px;background:linear-gradient(160deg,#C8BDB0,#8C7B6A);border:2px solid var(--gold);cursor:pointer"></div>
+                  <div style="aspect-ratio:2/3;border-radius:2px;background:linear-gradient(160deg,#B8C4C0,#6A8078);border:2px solid transparent;cursor:pointer"></div>
+                  <div style="aspect-ratio:2/3;border-radius:2px;background:linear-gradient(160deg,#C4BAB0,#9A8070);border:2px solid var(--gold);cursor:pointer"></div>
+                  <div style="aspect-ratio:2/3;border-radius:2px;background:linear-gradient(160deg,#BEC0C8,#707888);border:2px solid transparent;cursor:pointer"></div>
+                  <div style="aspect-ratio:2/3;border-radius:2px;background:linear-gradient(160deg,#C8C0B4,#908070);border:2px solid transparent;cursor:pointer"></div>
+                </div>
+                <p style="font-size:.58rem;color:var(--stone-lt);margin-bottom:1.4rem">2 selecionadas</p>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span onclick="mkObNext(1)" style="font-size:.58rem;color:var(--stone-lt);cursor:pointer;letter-spacing:.1em;text-transform:uppercase">← Voltar</span>
+                  <button onclick="mkObNext(3)" style="display:flex;align-items:center;gap:.6rem;padding:.65rem 1.5rem;background:var(--gold);font-family:var(--sans);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:#fff;border:none;cursor:pointer;border-radius:2px">Continuar →</button>
+                </div>
+              </div>
+
+              <!-- step 3 -->
+              <div id="mk-ob3" style="display:none">
+                <p style="font-size:.52rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem">Primeiro acesso · 3 de 3</p>
+                <h3 style="font-family:var(--serif);font-size:1.9rem;font-weight:300;color:var(--ink);line-height:1.1;margin-bottom:.65rem">Para quem<br>você cria?</h3>
+                <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:1.4rem">
+                  <div><p style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">Público-alvo</p><input style="width:100%;background:#F7F3EE;border:1px solid #E6DDD2;padding:.52rem .8rem;font-family:var(--sans);font-size:.7rem;color:var(--ink);outline:none;border-radius:2px" value="Mulheres 35–55, alto poder aquisitivo"/></div>
+                  <div><p style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">Sensação da marca</p><div style="display:flex;gap:.35rem;flex-wrap:wrap"><span style="padding:.3rem .7rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.63rem;color:var(--gold)">Poder</span><span style="padding:.3rem .7rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.63rem;color:var(--gold)">Autoridade</span><span style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Mistério</span></div></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span onclick="mkObNext(2)" style="font-size:.58rem;color:var(--stone-lt);cursor:pointer;letter-spacing:.1em;text-transform:uppercase">← Voltar</span>
+                  <button onclick="mkFinishOb()" style="display:flex;align-items:center;gap:.6rem;padding:.65rem 1.5rem;background:var(--gold);font-family:var(--sans);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:#fff;border:none;cursor:pointer;border-radius:2px">Entrar no Estúdio →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW: DASHBOARD -->
+          <div id="mk-view-dashboard" style="display:none;flex-direction:column;gap:1.2rem">
+            <div style="display:flex;align-items:baseline;justify-content:space-between">
+              <div><h2 style="font-family:var(--serif);font-size:1.3rem;font-weight:300;color:var(--ink)">Bom dia, Dulce.</h2><p style="font-size:.6rem;color:var(--stone-lt)">Maison Dulce · última criação há 2 dias</p></div>
+              <button onclick="mkGoTo('nova')" style="padding:.48rem 1rem;background:var(--gold);font-family:var(--sans);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:#fff;border:none;cursor:pointer;border-radius:2px">+ Nova Criação</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#E6DDD2">
+              <div style="background:#fff;padding:1.1rem 1.2rem"><p style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#C2BAB2;margin-bottom:.4rem">Imagens criadas</p><p style="font-family:var(--serif);font-size:1.7rem;font-weight:300;color:var(--ink);line-height:1;margin-bottom:.2rem">47</p><p style="font-size:.6rem;color:#7A9E7A">↑ 12 este mês</p></div>
+              <div style="background:#fff;padding:1.1rem 1.2rem"><p style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#C2BAB2;margin-bottom:.4rem">Projetos ativos</p><p style="font-family:var(--serif);font-size:1.7rem;font-weight:300;color:var(--ink);line-height:1;margin-bottom:.2rem">3</p><p style="font-size:.6rem;color:var(--stone-lt)">Coleção · SS25 · Look</p></div>
+              <div style="background:#fff;padding:1.1rem 1.2rem"><p style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#C2BAB2;margin-bottom:.4rem">Calibração IA</p><p style="font-family:var(--serif);font-size:1.7rem;font-weight:300;color:var(--ink);line-height:1;margin-bottom:.2rem">68%</p><p style="font-size:.6rem;color:#7A9E7A">↑ +9% este mês</p></div>
+              <div style="background:#fff;padding:1.1rem 1.2rem"><p style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#C2BAB2;margin-bottom:.4rem">Feedbacks dados</p><p style="font-family:var(--serif);font-size:1.7rem;font-weight:300;color:var(--ink);line-height:1;margin-bottom:.2rem">31</p><p style="font-size:.6rem;color:var(--stone-lt)">alimentando a IA</p></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#E6DDD2">
+              <div style="background:#fff;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1rem;font-family:var(--serif);font-size:.65rem;color:rgba(255,255,255,.6);background:linear-gradient(160deg,#C8BDB0,#8C7B6A);cursor:pointer">Lookbook SS25</div>
+              <div style="background:#fff;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1rem;font-family:var(--serif);font-size:.65rem;color:rgba(255,255,255,.6);background:linear-gradient(160deg,#B8C4C0,#6A8078);cursor:pointer">Editorial Inverno</div>
+              <div style="background:#fff;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1rem;font-family:var(--serif);font-size:.65rem;color:rgba(255,255,255,.6);background:linear-gradient(160deg,#C4BAB0,#9A8070);cursor:pointer">Campanha Verão</div>
+              <div style="background:#fff;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1rem;font-family:var(--serif);font-size:.65rem;color:rgba(255,255,255,.6);background:linear-gradient(160deg,#BEC0C8,#707888);cursor:pointer">E-commerce Set</div>
+            </div>
+          </div>
+
+          <!-- VIEW: NOVA CRIAÇÃO -->
+          <div id="mk-view-nova" style="display:none;flex-direction:column;gap:1.1rem">
+            <h2 style="font-family:var(--serif);font-size:1.3rem;font-weight:300;color:var(--ink)">Nova Criação</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.38rem">Objetivo <span style="color:var(--gold)">✦</span></p><div style="display:flex;flex-wrap:wrap;gap:.32rem"><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">Campanha</span><span style="padding:.3rem .68rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.62rem;color:var(--gold)">Lookbook</span><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">Editorial</span><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">E-commerce</span></div></div>
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.38rem">Onde será usada <span style="color:var(--gold)">✦</span></p><div style="display:flex;flex-wrap:wrap;gap:.32rem"><span style="padding:.3rem .68rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.62rem;color:var(--gold)">Instagram</span><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">Site</span><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">Impressão</span></div></div>
+              <div style="grid-column:1/-1;height:1px;background:#E6DDD2"></div>
+              <div style="grid-column:1/-1"><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.38rem">Ambiente <span style="color:var(--gold)">✦</span></p><input style="width:100%;background:#F7F3EE;border:1px solid #E6DDD2;padding:.52rem .8rem;font-family:var(--sans);font-size:.7rem;color:var(--ink);outline:none;border-radius:2px" value="Rooftop em mármore branco, iluminação crepuscular"/></div>
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.38rem">Posicionamento</p><div style="display:flex;gap:.32rem"><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">Premium</span><span style="padding:.3rem .68rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.62rem;color:var(--gold)">Luxo absoluto</span></div></div>
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.38rem">Sensação <span style="color:var(--gold)">✦</span></p><div style="display:flex;flex-wrap:wrap;gap:.32rem"><span style="padding:.3rem .68rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.62rem;color:var(--gold)">Poder</span><span style="padding:.3rem .68rem;border:1px solid var(--gold);background:#EAD9C2;border-radius:2px;font-size:.62rem;color:var(--gold)">Autoridade</span><span style="padding:.3rem .68rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.62rem;color:var(--stone);cursor:pointer">Mistério</span></div></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;padding-top:.4rem">
+              <button onclick="mkGenerate(this)" style="display:flex;align-items:center;gap:.6rem;padding:.8rem 1.8rem;background:var(--gold);font-family:var(--sans);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:#fff;border:none;cursor:pointer;border-radius:2px">
+                <span id="mk-gen-txt">Gerar Imagem</span> →
+              </button>
+            </div>
+          </div>
+
+          <!-- VIEW: INSIGHTS -->
+          <div id="mk-view-insights" style="display:none;flex-direction:column;gap:1.1rem">
+            <h2 style="font-family:var(--serif);font-size:1.3rem;font-weight:300;color:var(--ink)">Insights</h2>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#E6DDD2">
+              <div style="background:#fff;padding:1.2rem 1.3rem"><p style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem">Estética preferida</p><p style="font-family:var(--serif);font-size:1.2rem;font-weight:300;color:var(--ink);margin-bottom:.25rem">Luxo Moderno</p><p style="font-size:.65rem;color:var(--stone);line-height:1.55">78% das aprovações</p><div style="height:2px;background:#E6DDD2;margin-top:.7rem;border-radius:1px;overflow:hidden"><div style="height:100%;width:78%;background:linear-gradient(90deg,var(--gold),#C4A876)"></div></div></div>
+              <div style="background:#fff;padding:1.2rem 1.3rem"><p style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem">Lente aprovada</p><p style="font-family:var(--serif);font-size:1.2rem;font-weight:300;color:var(--ink);margin-bottom:.25rem">85mm</p><p style="font-size:.65rem;color:var(--stone);line-height:1.55">65% dos feedbacks positivos</p><div style="height:2px;background:#E6DDD2;margin-top:.7rem;border-radius:1px;overflow:hidden"><div style="height:100%;width:65%;background:linear-gradient(90deg,var(--gold),#C4A876)"></div></div></div>
+              <div style="background:#fff;padding:1.2rem 1.3rem"><p style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem">Calibração IA</p><p style="font-family:var(--serif);font-size:1.2rem;font-weight:300;color:var(--ink);margin-bottom:.25rem">68%</p><p style="font-size:.65rem;color:var(--stone);line-height:1.55">↑ +9% este mês</p><div style="height:2px;background:#E6DDD2;margin-top:.7rem;border-radius:1px;overflow:hidden"><div style="height:100%;width:68%;background:linear-gradient(90deg,var(--gold),#C4A876)"></div></div></div>
+            </div>
+          </div>
+
+          <!-- VIEW: FEEDBACK MODAL -->
+          <div id="mk-view-galeria" style="display:none;flex-direction:column;gap:1rem">
+            <h2 style="font-family:var(--serif);font-size:1.3rem;font-weight:300;color:var(--ink)">Galeria</h2>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#E6DDD2">
+              <div onclick="mkOpenFb('Lookbook SS25')" style="aspect-ratio:3/4;background:linear-gradient(160deg,#C8BDB0,#8C7B6A);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.8rem;font-family:var(--serif);font-size:.62rem;color:rgba(255,255,255,.55);cursor:pointer">Lookbook SS25</div>
+              <div onclick="mkOpenFb('Editorial Inverno')" style="aspect-ratio:3/4;background:linear-gradient(160deg,#B8C4C0,#6A8078);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.8rem;font-family:var(--serif);font-size:.62rem;color:rgba(255,255,255,.55);cursor:pointer">Editorial Inverno</div>
+              <div onclick="mkOpenFb('Campanha Verão')" style="aspect-ratio:3/4;background:linear-gradient(160deg,#C4BAB0,#9A8070);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.8rem;font-family:var(--serif);font-size:.62rem;color:rgba(255,255,255,.55);cursor:pointer">Campanha Verão</div>
+              <div onclick="mkOpenFb('E-commerce Set')" style="aspect-ratio:3/4;background:linear-gradient(160deg,#BEC0C8,#707888);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.8rem;font-family:var(--serif);font-size:.62rem;color:rgba(255,255,255,.55);cursor:pointer">E-commerce Set</div>
+            </div>
+            <p style="font-size:.62rem;color:var(--stone-lt);text-align:center">Clique em qualquer imagem para deixar feedback</p>
+          </div>
+
+        </div><!-- /mk-main -->
+
+        <!-- FEEDBACK MODAL (dentro do app frame) -->
+        <div id="mk-fb-overlay" onclick="mkCloseFb(event)" style="position:absolute;inset:0;background:rgba(33,30,24,.4);z-index:30;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px);border-radius:0 0 8px 8px">
+          <div style="width:380px;background:#fff;border:1px solid #E6DDD2;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.15)">
+            <div style="padding:1.2rem 1.4rem .9rem;border-bottom:1px solid #E6DDD2;display:flex;justify-content:space-between;align-items:flex-start">
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.25rem">Feedback qualitativo</p><p style="font-family:var(--serif);font-size:1.1rem;font-weight:400;color:var(--ink)" id="mk-fb-name">Campanha Verão</p></div>
+              <span onclick="mkCloseFb(null,true)" style="font-size:.9rem;color:#C2BAB2;cursor:pointer;margin-top:.1rem">✕</span>
+            </div>
+            <div style="padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:1rem">
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">O que não funcionou?</p><div style="display:flex;flex-wrap:wrap;gap:.32rem" id="mk-fb-opts"><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #D4C0BC;background:#F5EFEE;border-radius:2px;font-size:.63rem;color:#9A6A62;cursor:pointer">Ambiente</span><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Iluminação</span><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Sensação</span><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Cores</span></div></div>
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">O resultado ficou</p><div style="display:flex;flex-wrap:wrap;gap:.32rem"><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #D4C0BC;background:#F5EFEE;border-radius:2px;font-size:.63rem;color:#9A6A62;cursor:pointer">Distante da marca</span><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Muito genérico</span><span class="mk-fq" onclick="mkTogFq(this)" style="padding:.3rem .7rem;border:1px solid #E6DDD2;border-radius:2px;font-size:.63rem;color:var(--stone);cursor:pointer">Sem sofisticação</span></div></div>
+              <div><p style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:.4rem">Observação</p><textarea style="width:100%;background:#F7F3EE;border:1px solid #E6DDD2;padding:.5rem .8rem;font-family:var(--sans);font-size:.7rem;color:var(--ink);outline:none;border-radius:2px;resize:none" rows="2" placeholder="O que poderia ser diferente…"></textarea></div>
+            </div>
+            <div style="padding:.9rem 1.4rem;border-top:1px solid #E6DDD2;display:flex;gap:.5rem;justify-content:flex-end">
+              <button onclick="mkCloseFb(null,true)" style="padding:.5rem 1rem;background:transparent;font-family:var(--sans);font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;color:var(--stone);border:1px solid #E6DDD2;cursor:pointer;border-radius:2px">Cancelar</button>
+              <button onclick="mkSendFb()" style="padding:.5rem 1.2rem;background:var(--gold);font-family:var(--sans);font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;border:none;cursor:pointer;border-radius:2px">Enviar feedback</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOAST inside app -->
+        <div id="mk-toast-stack" style="position:absolute;bottom:1.2rem;right:1.2rem;display:flex;flex-direction:column-reverse;gap:.5rem;z-index:60;pointer-events:none;max-width:260px"></div>
+
+      </div><!-- /mk-app -->
+    </div><!-- /mockup shell -->
   </div>
 </section>
 
-
-<!-- ══ S7 — INVESTIMENTO ════════════════ -->
-<section id="s7">
+<!-- S7 INVESTIMENTO -->
+<section id="s7" class="off">
   <div class="s7-wrap">
     <div>
       <p class="tag rv">Investimento</p>
       <span class="rule rv d1"></span>
-      <h2 class="s7-ht rv d2">
-        O custo de construir.<br>O retorno de operar.
-      </h2>
+      <h2 class="ht rv d2">O custo de construir.<br>O retorno de operar.</h2>
       <div class="ptable rv d3">
         <p class="ptable-lbl">Desenvolvimento — investimento único</p>
         <div class="prow"><span class="prow-l">Interface & experiência white-label</span><span class="prow-v">R$ 8.000</span></div>
         <div class="prow"><span class="prow-l">Motor de inteligência & integrações</span><span class="prow-v">R$ 10.000</span></div>
         <div class="prow"><span class="prow-l">Banco de dados & camada analítica</span><span class="prow-v">R$ 6.000</span></div>
-        <div class="prow"><span class="prow-l">Configuração, onboarding & alimentação inicial</span><span class="prow-v">R$ 6.000</span></div>
-        <div class="ptotal">
-          <span class="ptotal-l">Total</span>
-          <span class="ptotal-v">R$ 30.000</span>
-        </div>
+        <div class="prow"><span class="prow-l">Alimentação inicial, onboarding & deploy</span><span class="prow-v">R$ 6.000</span></div>
+        <div class="ptotal"><span class="ptotal-l">Total</span><span class="ptotal-v">R$ 30.000</span></div>
       </div>
     </div>
-    <div class="s7-roi rv d3">
+    <div class="roi-box rv d3">
       <p class="roi-lbl">Estimativa de retorno</p>
       <div class="rrow"><span class="rrow-l">3 direções visuais de coleção / mês</span><span class="rrow-v">R$ 12.000 / mês</span></div>
       <div class="rrow"><span class="rrow-l">2 clientes de conteúdo contínuo</span><span class="rrow-v">R$ 6.000 / mês</span></div>
       <div class="rrow"><span class="rrow-l">1 consultoria com entrega visual</span><span class="rrow-v">R$ 6.000 / projeto</span></div>
-      <div class="rback">
-        <span class="rback-l">Payback estimado</span>
-        <span class="rback-v">1 – 2 meses</span>
-      </div>
+      <div class="rback"><span class="rback-l">Payback estimado</span><span class="rback-v">1 – 2 meses</span></div>
     </div>
   </div>
 </section>
 
 
-<!-- ══ S8 — ENCERRAMENTO ════════════════ -->
-<section id="s8">
+<!-- S8 ENCERRAMENTO -->
+<section id="s8" class="light">
   <div class="s8-main">
     <p class="tag rv">Próximo passo</p>
     <span class="rule rv d1"></span>
-    <h2 class="s8-ht rv d2">
-      Sua concorrente entrega imagens.<br>
-      Você pode entregar inteligência<br>
-      com a sua assinatura.
-    </h2>
+    <h2 class="s8-ht rv d2">Sua concorrente entrega imagens.<br>Você pode entregar uma inteligência<br>que aprende com cada cliente.</h2>
     <p class="s8-sub rv d3">Vamos marcar uma conversa.</p>
     <div class="rv d4">
       <button class="s8-btn">
         <span>Entrar em contato</span>
-        <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-          <path d="M8.5 1L13 5L8.5 9M1 5H13" stroke="currentColor" stroke-width="1" stroke-linecap="square"/>
-        </svg>
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M8.5 1L13 5L8.5 9M1 5H13" stroke="currentColor" stroke-width="1" stroke-linecap="square"/></svg>
       </button>
     </div>
   </div>
-  <div class="s8-panel rv">
-    <p class="s8-panel-txt">A inteligência é sua · 2025</p>
+  <div class="s8-aside rv">
+    <p class="s8-aside-txt">A inteligência é sua · 2025</p>
   </div>
 </section>
 
 
 <script>
-// ── CURSOR ─────────────────────────────
-const cur = document.getElementById('cur');
-const ring = document.getElementById('cur-ring');
+/* ── CURSOR ───────────────────────── */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
 let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove', e => {
-  mx=e.clientX; my=e.clientY;
-  cur.style.left=mx+'px'; cur.style.top=my+'px';
-});
-(function lerp(){
-  rx+=(mx-rx)*.11; ry+=(my-ry)*.11;
-  ring.style.left=rx+'px'; ring.style.top=ry+'px';
-  requestAnimationFrame(lerp);
-})();
-document.querySelectorAll('button,.pain,.card,.ins,.step,.prow,.rrow,.dot,.ai-p').forEach(el=>{
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function L(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(L)})();
+document.querySelectorAll('button,.pain,.card,.ms,.cstep,.prow,.rrow,.dot,.flow-step,.loop-node').forEach(el=>{
   el.addEventListener('mouseenter',()=>document.body.classList.add('cx'));
   el.addEventListener('mouseleave',()=>document.body.classList.remove('cx'));
 });
 
-// ── PROGRESS ──────────────────────────
-const bar = document.getElementById('bar');
+/* ── PROGRESS + SCROLL ────────────── */
+const bar=document.getElementById('bar');
 function onScroll(){
-  const t = document.body.scrollHeight - innerHeight;
-  bar.style.width = (scrollY/t*100)+'%';
-  updateNav(); reveal();
+  bar.style.width=(scrollY/(document.body.scrollHeight-innerHeight)*100)+'%';
+  updateNav();reveal();checkVisuals();
 }
-window.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('scroll',onScroll,{passive:true});
 
-// ── NAV ───────────────────────────────
-const secs = [...document.querySelectorAll('section')];
-const dots = [...document.querySelectorAll('.dot')];
-dots.forEach((d,i) => d.addEventListener('click', () => secs[i].scrollIntoView({behavior:'smooth'})));
+/* ── NAV ─────────────────────────── */
+const secs=[...document.querySelectorAll('section')];
+const dots=[...document.querySelectorAll('.dot')];
+dots.forEach((d,i)=>d.addEventListener('click',()=>secs[i].scrollIntoView({behavior:'smooth'})));
 function updateNav(){
-  let c=0;
-  secs.forEach((s,i)=>{ if(scrollY >= s.offsetTop - innerHeight/2) c=i; });
-  dots.forEach((d,i)=>d.classList.toggle('on', i===c));
+  let c=0;secs.forEach((s,i)=>{if(scrollY>=s.offsetTop-innerHeight/2)c=i;});
+  dots.forEach((d,i)=>d.classList.toggle('on',i===c));
 }
 
-// ── REVEAL ────────────────────────────
+/* ── REVEAL ─────────────────────────*/
 function reveal(){
   document.querySelectorAll('.rv').forEach(el=>{
-    if(el.getBoundingClientRect().top < innerHeight*.88) el.classList.add('on');
+    if(el.getBoundingClientRect().top<innerHeight*.88)el.classList.add('on');
   });
 }
-reveal(); window.addEventListener('load', reveal);
+reveal();window.addEventListener('load',reveal);
 
-// ── STAT COUNTER ──────────────────────
-const statEl = document.getElementById('stat');
-let counted=false;
+/* ── STAT COUNTER ─────────────────── */
+const statEl=document.getElementById('stat');let counted=false;
 new IntersectionObserver(([e])=>{
-  if(e.isIntersecting && !counted){
-    counted=true;
-    let t0=null;
-    const run=ts=>{
-      if(!t0) t0=ts;
-      const p=Math.min((ts-t0)/1400,1);
-      const ease=1-Math.pow(1-p,3);
-      statEl.textContent='<'+Math.round(ease*5);
-      if(p<1) requestAnimationFrame(run);
-      else statEl.textContent='<5';
-    };
-    requestAnimationFrame(run);
-  }
+  if(e.isIntersecting&&!counted){counted=true;let t0=null;
+    const r=ts=>{if(!t0)t0=ts;const p=Math.min((ts-t0)/1400,1);
+      statEl.textContent='<'+Math.round((1-Math.pow(1-p,3))*5);
+      if(p<1)requestAnimationFrame(r);else statEl.textContent='<5';};
+    requestAnimationFrame(r);}
 },{threshold:.5}).observe(statEl);
 
-// ── MAGNETIC BUTTON ───────────────────
-const btn = document.querySelector('.s8-btn');
-btn?.addEventListener('mousemove', e=>{
-  const r=btn.getBoundingClientRect();
-  btn.style.transform=`translate(${(e.clientX-(r.left+r.width/2))*.16}px,${(e.clientY-(r.top+r.height/2))*.22}px)`;
-});
+/* ── LOOP DIAGRAM ─────────────────── */
+const loopArc=document.getElementById('loop-arc');
+const loopNodes=[0,1,2,3].map(i=>document.getElementById('ln'+i));
+const lcWord=document.getElementById('lc-word');
+const loopWords=['Aprende','Evolui','Melhora','Cresce'];
+let loopStarted=false,loopTick=0,loopWordTick=0;
+
+new IntersectionObserver(([e])=>{
+  if(e.isIntersecting&&!loopStarted){
+    loopStarted=true;
+    // animate arc
+    setTimeout(()=>loopArc.classList.add('go'),200);
+    // light nodes sequentially
+    loopNodes.forEach((n,i)=>{
+      setTimeout(()=>{n.classList.add('lit');},400+i*500);
+    });
+    // cycle center word
+    setInterval(()=>{
+      loopWordTick=(loopWordTick+1)%4;
+      lcWord.style.opacity='0';lcWord.style.transform='translateY(6px)';
+      setTimeout(()=>{
+        lcWord.textContent=loopWords[loopWordTick];
+        lcWord.style.opacity='1';lcWord.style.transform='translateY(0)';
+      },300);
+    },1800);
+  }
+},{threshold:.4}).observe(document.getElementById('loop-diagram'));
+
+/* add CSS transition to lc-word inline */
+document.getElementById('lc-word').style.transition='opacity .3s ease,transform .3s ease';
+
+/* ── GAUGE (precision bar) ────────── */
+const gaugeBox=document.getElementById('gauge-box');
+const precSegs=[...document.querySelectorAll('.pb-seg')];
+const precLabels=[...document.querySelectorAll('.pl')];
+const msItems=[...document.querySelectorAll('.ms')];
+const gaugeVal=document.getElementById('gauge-val');
+const gaugeWords=['Calibrado','Alinhado','Preciso','Indispensável'];
+let gaugeStarted=false,gaugeStep=0;
+
+function setGaugeStep(step){
+  // determine seg count
+  const segs=parseInt(msItems[step].dataset.segs);
+  precSegs.forEach((s,i)=>s.classList.toggle('lit',i<segs));
+  precLabels.forEach((l,i)=>l.classList.toggle('lit',i===step));
+  msItems.forEach((m,i)=>m.classList.toggle('active',i===step));
+  gaugeVal.textContent=gaugeWords[step];
+}
+
+new IntersectionObserver(([e])=>{
+  if(e.isIntersecting&&!gaugeStarted){
+    gaugeStarted=true;
+    msItems.forEach((m,i)=>setTimeout(()=>m.classList.add('on'),i*180));
+    // animate through steps
+    let s=0;
+    const advance=()=>{setGaugeStep(s);s++;if(s<4)setTimeout(advance,900);};
+    setTimeout(advance,400);
+  }
+},{threshold:.3}).observe(gaugeBox);
+
+/* milestone hover — update gauge */
+msItems.forEach((m,i)=>m.addEventListener('mouseenter',()=>setGaugeStep(i)));
+
+/* ── COMPARISON STEPS ────────────── */
+const csteps=[...document.querySelectorAll('.cstep')];
+let compareStarted=false;
+new IntersectionObserver(([e])=>{
+  if(e.isIntersecting&&!compareStarted){
+    compareStarted=true;
+    csteps.forEach(step=>{
+      const d=parseInt(step.dataset.d||0);
+      setTimeout(()=>step.classList.add('on'),d*160);
+    });
+  }
+},{threshold:.2}).observe(document.getElementById('compare-cols'));
+
+/* ── MAGNETIC BUTTON ──────────────── */
+const btn=document.querySelector('.s8-btn');
+btn?.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-(r.left+r.width/2))*.15}px,${(e.clientY-(r.top+r.height/2))*.2}px)`;});
 btn?.addEventListener('mouseleave',()=>btn.style.transform='');
 
-// ── PARALLAX COVER ────────────────────
+/* ── PARALLAX COVER ──────────────── */
 window.addEventListener('scroll',()=>{
-  if(scrollY<innerHeight){
-    const y=scrollY*.25;
+  if(scrollY<innerHeight){const y=scrollY*.24;
     document.querySelector('.s1-title')?.style.setProperty('transform',`translateY(${y}px)`);
     document.querySelector('.s1-tag')?.style.setProperty('transform',`translateY(${y*.5}px)`);
   }
 },{passive:true});
 
-// ── PRICE ROW STAGGER ─────────────────
+/* ── PRICE STAGGER ───────────────── */
 document.querySelectorAll('.prow').forEach((r,i)=>r.style.transitionDelay=i*.04+'s');
+
+/* loop-arc CSS transition */
+document.getElementById('loop-arc').style.transition='stroke-dashoffset 2.4s cubic-bezier(.4,0,.2,1)';
+
+/* ── MOCKUP INTERACTIVITY ── */
+const mkViews={dashboard:'mk-view-dashboard',nova:'mk-view-nova',galeria:'mk-view-galeria',insights:'mk-view-insights'};
+const mkNavIdx={dashboard:1,nova:2,galeria:3,historico:4,insights:5,perfil:6};
+
+function mkGoTo(id){
+  Object.values(mkViews).forEach(v=>{const el=document.getElementById(v);if(el)el.style.display='none';});
+  const target=mkViews[id]||'mk-view-'+id;
+  const el=document.getElementById(target);if(el){el.style.display='flex';}
+  document.querySelectorAll('.mk-nav').forEach((n,i)=>n.classList.toggle('mk-active',i===mkNavIdx[id]-1));
+}
+
+// Onboarding steps
+function mkObNext(step){
+  [1,2,3].forEach(s=>{const el=document.getElementById('mk-ob'+s);if(el)el.style.display='none';});
+  const el=document.getElementById('mk-ob'+step);if(el)el.style.display='block';
+  ['mk-s0','mk-s1','mk-s2'].forEach((s,i)=>{
+    const seg=document.getElementById(s);if(!seg)return;
+    seg.style.background=i<step-1?'var(--gold)':i===step-1?'var(--gold-lt)':'#E6DDD2';
+  });
+}
+function mkFinishOb(){
+  const ob=document.getElementById('mk-onboarding');
+  if(ob){ob.style.opacity='0';setTimeout(()=>{ob.style.display='none';mkGoTo('dashboard');mkShowToast('✦','Estúdio configurado','IA calibrada com o DNA da Maison Dulce.','gold');},500);}
+}
+
+// Notification panel
+let mkNotifOpen=false;
+function mkToggleNotif(){
+  mkNotifOpen=!mkNotifOpen;
+  const p=document.getElementById('mk-notif-panel');
+  if(p)p.style.display=mkNotifOpen?'block':'none';
+}
+function mkClearNotifs(){
+  ['mk-nd1','mk-nd2'].forEach(id=>{const el=document.getElementById(id);if(el)el.remove();});
+  const dot=document.getElementById('mk-bell-dot');if(dot)dot.style.display='none';
+  mkNotifOpen=false;
+  const p=document.getElementById('mk-notif-panel');if(p)p.style.display='none';
+}
+
+// Generate simulation
+function mkGenerate(btn){
+  const txt=document.getElementById('mk-gen-txt');
+  if(!txt)return;
+  txt.textContent='Gerando…';btn.style.opacity='.7';
+  setTimeout(()=>{
+    txt.textContent='Gerar Imagem';btn.style.opacity='1';
+    mkShowToast('✦','Imagem gerada','Lookbook SS25 disponível na galeria.','gold');
+  },2000);
+}
+
+// Feedback modal
+function mkOpenFb(name){
+  document.getElementById('mk-fb-name').textContent=name;
+  const ov=document.getElementById('mk-fb-overlay');
+  if(ov){ov.style.display='flex';}
+}
+function mkCloseFb(e,force){
+  if(force||!e||e.target===document.getElementById('mk-fb-overlay')){
+    document.getElementById('mk-fb-overlay').style.display='none';
+  }
+}
+function mkSendFb(){
+  document.getElementById('mk-fb-overlay').style.display='none';
+  mkShowToast('◉','Feedback recebido','A IA vai refinar as próximas saídas com base no que você apontou.','green');
+  setTimeout(()=>mkShowToast('✦','Calibração em andamento','Dados enviados para refinamento.','gold'),2800);
+}
+function mkTogFq(el){
+  const isBad=el.style.background.includes('F5EFEE')||el.style.color.includes('9A6A62');
+  if(isBad){el.style.background='transparent';el.style.borderColor='#E6DDD2';el.style.color='var(--stone)';}
+  else{el.style.background='#F5EFEE';el.style.borderColor='#D4C0BC';el.style.color='#9A6A62';}
+}
+
+// Toast
+let mkToastC=0;
+function mkShowToast(icon,title,sub,type){
+  const stack=document.getElementById('mk-toast-stack');if(!stack)return;
+  const id='mkt'+mkToastC++;const isGreen=type==='green';
+  stack.insertAdjacentHTML('beforeend',`<div id="${id}" style="background:#fff;border:1px solid #E6DDD2;border-radius:3px;box-shadow:0 6px 20px rgba(0,0,0,.09);padding:.8rem .9rem;display:flex;gap:.7rem;pointer-events:all;border-left:2px solid ${isGreen?'#7A9E7A':'var(--gold)'};transform:translateX(280px);opacity:0;transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .35s ease"><span style="font-size:.85rem">${icon}</span><div><p style="font-family:var(--serif);font-size:.82rem;color:var(--ink);margin-bottom:.15rem;line-height:1.2">${title}</p><p style="font-size:.62rem;color:var(--stone);line-height:1.4">${sub}</p></div><span onclick="mkDismiss('${id}')" style="font-size:.7rem;color:#C2BAB2;cursor:pointer;margin-left:.3rem;flex-shrink:0;pointer-events:all">✕</span></div>`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById(id);if(el){el.style.transform='translateX(0)';el.style.opacity='1';}}));
+  setTimeout(()=>mkDismiss(id),4800);
+}
+function mkDismiss(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.opacity='0';el.style.transform='translateX(280px)';
+  setTimeout(()=>el.remove(),400);
+}
+
 </script>
 </body>
 </html>
